@@ -66,16 +66,16 @@ export function MindCompass({ stats }: MindCompassProps) {
         <circle key={i} cx={pt.x} cy={pt.y} r="3.6" fill="#f0d9a8" stroke="#141921" strokeWidth="1" />
       ))}
 
-      <text x={cx} y={18} textAnchor="middle" fill="#cba868" fontSize="13" fontFamily="serif">
+      <text x={cx} y={18} textAnchor="middle" fill="#cba868" fontSize="15.5" letterSpacing="2" fontFamily="'STXinwei', '华文新魏', 'STLiti', '华文隶书', 'STKaiti', serif">
         道心
       </text>
-      <text x={cx + maxR + 18} y={cy + 4} textAnchor="middle" fill="#c95c52" fontSize="13" fontFamily="serif">
+      <text x={cx + maxR + 20} y={cy + 5} textAnchor="middle" fill="#c95c52" fontSize="15.5" letterSpacing="2" fontFamily="'STXinwei', '华文新魏', 'STLiti', '华文隶书', 'STKaiti', serif">
         仁义
       </text>
-      <text x={cx} y={cy + maxR + 22} textAnchor="middle" fill="#e0b36a" fontSize="13" fontFamily="serif">
+      <text x={cx} y={cy + maxR + 22} textAnchor="middle" fill="#e0b36a" fontSize="15.5" letterSpacing="2" fontFamily="'STXinwei', '华文新魏', 'STLiti', '华文隶书', 'STKaiti', serif">
         风骨
       </text>
-      <text x={cx - maxR - 18} y={cy + 4} textAnchor="middle" fill="#5fa4a0" fontSize="13" fontFamily="serif">
+      <text x={cx - maxR - 20} y={cy + 5} textAnchor="middle" fill="#5fa4a0" fontSize="15.5" letterSpacing="2" fontFamily="'STXinwei', '华文新魏', 'STLiti', '华文隶书', 'STKaiti', serif">
         禅定
       </text>
     </svg>

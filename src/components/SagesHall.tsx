@@ -219,7 +219,7 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span className="serif" style={{ fontSize: 16, fontWeight: 600 }}>
+                      <span className="font-calligraphy" style={{ fontSize: 22, fontWeight: 400, letterSpacing: 2 }}>
                         {sage.name}
                       </span>
                       <span className="tag-school" style={{ color: sage.color }}>
@@ -244,9 +244,9 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
                     {selectedSage.symbol}
                   </div>
                   <div>
-                    <div className="serif" style={{ fontSize: 19, letterSpacing: 2 }}>
+                    <div className="font-calligraphy" style={{ fontSize: 27, fontWeight: 400, letterSpacing: 4 }}>
                       {selectedSage.name}
-                      <span style={{ fontSize: 12, color: 'var(--ink-muted)', marginLeft: 8 }}>
+                      <span className="font-kai" style={{ fontSize: 13, color: 'var(--ink-muted)', marginLeft: 10, letterSpacing: 1.5 }}>
                         {selectedSage.dynasty} · {selectedSage.courtesy}
                       </span>
                     </div>

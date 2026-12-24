@@ -105,7 +105,7 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
             </span>
           </div>
 
-          <h2 className="serif" style={{ fontSize: 28, letterSpacing: 5, margin: '12px 0 4px' }}>
+          <h2 className="font-calligraphy" style={{ fontSize: 38, fontWeight: 400, letterSpacing: 6, margin: '12px 0 6px', color: '#f5e8cc' }}>
             《{activeScenario.title}》
           </h2>
 
@@ -120,7 +120,7 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
               <div style={{ fontSize: 12, color: 'var(--gold)', letterSpacing: 4 }} className="serif">
                 卷终 · 结局
               </div>
-              <h3 className="serif" style={{ fontSize: 28, letterSpacing: 4, margin: '8px 0' }}>
+              <h3 className="font-calligraphy" style={{ fontSize: 36, fontWeight: 400, letterSpacing: 6, margin: '8px 0', color: '#f6ebd2' }}>
                 {ending.title}
               </h3>
               <div className="ending-seal-big">{ending.sealName}</div>
@@ -257,7 +257,7 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
                   </div>
                 </div>
 
-                <h3 className="serif" style={{ fontSize: 22, letterSpacing: 3, margin: '8px 0 4px' }}>
+                <h3 className="font-calligraphy" style={{ fontSize: 29, fontWeight: 400, letterSpacing: 4, margin: '8px 0 4px', color: '#f4e8ce' }}>
                   《{sc.title}》
                 </h3>
                 <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 10 }}>

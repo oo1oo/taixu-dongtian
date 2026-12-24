@@ -61,7 +61,7 @@ export function SanctumHome({ state, updater, onNavigate, onToast }: SanctumHome
         {/* Realm & Mind Compass */}
         <section className="panel compass-panel">
           <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <span className="serif" style={{ fontSize: 15, letterSpacing: 2, color: 'var(--gold)' }}>
+            <span className="font-stele" style={{ fontSize: 16.5, letterSpacing: 2.5, color: 'var(--gold)' }}>
               四维心性罗盘
             </span>
             <span className="tag-seal">第 {realm.level} 境 · {realm.title}</span>
@@ -148,7 +148,7 @@ export function SanctumHome({ state, updater, onNavigate, onToast }: SanctumHome
             <div className={`oracle-card ${drawing ? 'oracle-shake' : ''}`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <span className="tag-seal" style={{ fontSize: 11 }}>{currentOracle.rank}</span>
-                <span className="serif" style={{ fontSize: 14, color: 'var(--gold)', letterSpacing: 1.5 }}>
+                <span className="font-stele" style={{ fontSize: 15.5, color: 'var(--gold)', letterSpacing: 2 }}>
                   {currentOracle.hexagram} · {currentOracle.title}
                 </span>
               </div>

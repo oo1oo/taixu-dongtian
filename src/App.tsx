@@ -166,7 +166,7 @@ export default function App() {
             </div>
             <div>
               <div className="brand-title">太虚洞天</div>
-              <div className="brand-sub">TAIXU DONGTIAN</div>
+              <div className="brand-sub">壶中日月 · 别有洞天</div>
             </div>
           </button>
 
@@ -257,7 +257,7 @@ export default function App() {
       </main>
 
       <footer className="footer-note">
-        太虚洞天 · 以儒立心，以道安身，以佛观照，于古今交错间照见本心 · MVP v0.1
+        太虚洞天 · 以儒立心，以道安身，以佛观照，于古今交错间照见本心 · 丙午岁次
       </footer>
 
       {settingsOpen && (

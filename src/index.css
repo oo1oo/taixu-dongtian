@@ -24,8 +24,11 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 18px;
-  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'KaiTi', Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-calligraphy: 'Ma Shan Zheng', 'STXingkai', '华文行楷', 'Zhi Mang Xing', 'STKaiti', 'KaiTi', '楷体', serif;
+  --font-stele: 'STXinwei', '华文新魏', 'STLiti', '华文隶书', 'LiSu', '隶书', 'Ma Shan Zheng', 'Noto Serif SC', serif;
+  --font-kai: 'STKaiti', '华文楷体', 'KaiTi', '楷体', 'Kaiti SC', 'Long Cang', 'Noto Serif SC', serif;
+  --font-book: 'STZhongsong', '华文中宋', 'Noto Serif SC', 'Songti SC', 'STSong', 'STFangsong', '华文仿宋', Georgia, serif;
+  --font-serif: var(--font-kai);
 }
 
 *,
@@ -41,8 +44,10 @@ body {
   min-height: 100%;
   background: radial-gradient(ellipse at 50% 0%, #1a212d 0%, var(--bg-void) 68%);
   color: var(--ink-light);
-  font-family: var(--font-sans);
-  line-height: 1.65;
+  font-family: var(--font-book);
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  line-height: 1.72;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -109,35 +114,41 @@ button {
 }
 
 .seal-emblem {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  background: var(--cinnabar);
-  border: 1px solid rgba(235, 227, 208, 0.55);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(185, 60, 52, 0.35);
+  width: 40px;
+  height: 40px;
+  border-radius: 3px;
+  background: linear-gradient(155deg, #c1443a 0%, #9b2d25 100%);
+  border: 1.5px solid rgba(242, 228, 200, 0.72);
+  box-shadow: inset 0 0 0 2px rgba(90, 20, 16, 0.45), inset 0 0 0 3px rgba(242, 228, 200, 0.25), 0 4px 16px rgba(185, 60, 52, 0.38);
   display: grid;
   place-items: center;
-  font-family: var(--font-serif);
-  font-size: 13px;
+  font-family: var(--font-stele);
+  font-size: 14px;
   line-height: 1.05;
-  font-weight: 700;
-  color: #f6efe2;
-  letter-spacing: 0.5px;
+  font-weight: 400;
+  color: #f8f0df;
+  letter-spacing: 1px;
+  transform: rotate(-1.5deg);
 }
 
 .brand-title {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 4px;
-  color: var(--ink-light);
-  line-height: 1.2;
+  font-family: var(--font-calligraphy);
+  font-size: 29px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #f7eedb 0%, #dfc286 72%, #c39b56 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-family: var(--font-kai);
+  font-size: 12px;
   color: var(--ink-muted);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
+  margin-top: 2px;
 }
 
 .nav-tabs {
@@ -154,14 +165,14 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 16px;
+  padding: 7px 17px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-mid);
-  font-family: var(--font-serif);
-  font-size: 14px;
-  letter-spacing: 1.5px;
+  font-family: var(--font-kai);
+  font-size: 15.5px;
+  letter-spacing: 2px;
   transition: all 0.25s ease;
 }
 
@@ -266,7 +277,31 @@ button {
 }
 
 .serif {
-  font-family: var(--font-serif);
+  font-family: var(--font-kai);
+}
+
+.font-calligraphy {
+  font-family: var(--font-calligraphy);
+  font-weight: 400;
+}
+
+.font-stele {
+  font-family: var(--font-stele);
+  font-weight: 400;
+}
+
+.font-kai {
+  font-family: var(--font-kai);
+}
+
+.font-book {
+  font-family: var(--font-book);
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.25em;
 }
 
 .section-heading {
@@ -278,10 +313,10 @@ button {
 }
 
 .section-title {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 3px;
+  font-family: var(--font-stele);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 4px;
   margin: 0;
   display: flex;
   align-items: center;
@@ -314,10 +349,10 @@ button {
   border: 1px solid rgba(235, 227, 208, 0.2);
   background: linear-gradient(135deg, #d8bc82 0%, #b58d4b 100%);
   color: #14181f;
-  font-family: var(--font-serif);
-  font-size: 14px;
+  font-family: var(--font-kai);
+  font-size: 15.5px;
   font-weight: 600;
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
@@ -341,9 +376,9 @@ button {
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.03);
   color: var(--ink-light);
-  font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 1px;
+  font-family: var(--font-kai);
+  font-size: 14.5px;
+  letter-spacing: 1.5px;
   transition: all 0.2s ease;
 }
 
@@ -369,9 +404,9 @@ button {
   border: 1px solid rgba(235, 227, 208, 0.25);
   background: linear-gradient(135deg, #c6483f 0%, #992e27 100%);
   color: #f6efe2;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 1.5px;
+  font-family: var(--font-kai);
+  font-size: 14.5px;
+  letter-spacing: 2px;
   transition: all 0.2s ease;
 }
 
@@ -384,24 +419,25 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid rgba(185, 60, 52, 0.55);
-  background: var(--cinnabar-soft);
-  color: #ef9c95;
-  font-family: var(--font-serif);
-  font-size: 12px;
-  letter-spacing: 1px;
+  padding: 2px 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(196, 68, 58, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(196, 68, 58, 0.22);
+  background: rgba(168, 46, 38, 0.22);
+  color: #f3b1ab;
+  font-family: var(--font-stele);
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
 }
 
 .tag-school {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border-radius: 999px;
-  font-family: var(--font-serif);
-  font-size: 11px;
-  letter-spacing: 1px;
+  border-radius: 3px;
+  font-family: var(--font-stele);
+  font-size: 11.5px;
+  letter-spacing: 1.5px;
   border: 1px solid currentColor;
   opacity: 0.92;
 }
@@ -591,11 +627,11 @@ button {
 }
 
 .oracle-verse {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  color: #f3e9d3;
-  letter-spacing: 1.5px;
-  line-height: 1.8;
+  font-family: var(--font-kai);
+  font-size: 17.5px;
+  color: #f4ebd6;
+  letter-spacing: 2px;
+  line-height: 1.95;
   margin: 10px 0;
 }
 
@@ -620,13 +656,14 @@ button {
 .seal-stamp {
   padding: 5px 11px;
   border: 1.5px solid var(--cinnabar);
-  border-radius: 4px;
-  background: rgba(185, 60, 52, 0.14);
-  color: #f3aca5;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 2px;
-  box-shadow: inset 0 0 0 1px rgba(185, 60, 52, 0.2);
+  border-radius: 2px;
+  background: rgba(185, 60, 52, 0.18);
+  color: #f6b4ad;
+  font-family: var(--font-stele);
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  box-shadow: inset 0 0 0 1px rgba(246, 180, 173, 0.2), 0 2px 8px rgba(0, 0, 0, 0.28);
+  transform: rotate(-1.5deg);
 }
 
 .journal-list {
@@ -713,15 +750,15 @@ button {
 }
 
 .sage-avatar {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--font-calligraphy);
+  font-size: 25px;
+  font-weight: 400;
   border: 1.5px solid currentColor;
 }
 
@@ -754,10 +791,12 @@ button {
 
 .msg-bubble {
   max-width: 88%;
-  padding: 14px 16px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 1.75;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-family: var(--font-kai);
+  font-size: 16px;
+  line-height: 1.88;
+  letter-spacing: 0.5px;
 }
 
 .msg-user {
@@ -776,13 +815,14 @@ button {
 
 .msg-quote {
   margin-top: 10px;
-  padding: 8px 12px;
+  padding: 9px 14px;
   border-left: 2px solid var(--gold);
   background: rgba(203, 168, 104, 0.07);
   border-radius: 0 6px 6px 0;
-  font-family: var(--font-serif);
-  font-size: 13px;
-  color: #e6d7b8;
+  font-family: var(--font-kai);
+  font-size: 15.5px;
+  color: #ebdcb8;
+  letter-spacing: 1px;
 }
 
 .msg-practice {
@@ -903,11 +943,11 @@ button {
 }
 
 .story-narrative {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 2;
-  color: #ece4d2;
-  letter-spacing: 0.6px;
+  font-family: var(--font-kai);
+  font-size: 19px;
+  line-height: 2.15;
+  color: #efe7d5;
+  letter-spacing: 0.9px;
   margin: 22px 0;
 }
 
@@ -926,9 +966,10 @@ button {
 .choice-btn {
   text-align: left;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-kai);
   transition: all 0.22s ease;
   display: flex;
   align-items: center;
@@ -945,11 +986,12 @@ button {
 .outcome-banner {
   margin-top: 16px;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   border-left: 3px solid var(--gold);
   background: rgba(203, 168, 104, 0.09);
-  font-size: 14px;
-  color: #ece2cc;
+  font-family: var(--font-kai);
+  font-size: 15.5px;
+  color: #efe4cc;
 }
 
 .ending-card {
@@ -959,17 +1001,18 @@ button {
 
 .ending-seal-big {
   display: inline-block;
-  margin: 10px auto 18px;
-  padding: 10px 22px;
+  margin: 12px auto 20px;
+  padding: 10px 26px;
   border: 2.5px solid var(--cinnabar);
-  border-radius: 8px;
-  background: rgba(185, 60, 52, 0.18);
-  color: #f4b1aa;
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 6px;
-  box-shadow: 0 0 28px rgba(185, 60, 52, 0.25);
+  border-radius: 3px;
+  background: rgba(185, 60, 52, 0.2);
+  color: #f6b6af;
+  font-family: var(--font-stele);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 8px;
+  transform: rotate(-1deg);
+  box-shadow: inset 0 0 0 2px rgba(246, 182, 175, 0.22), 0 0 28px rgba(185, 60, 52, 0.28);
 }
 
 /* Courtyard Sandbox */
@@ -995,16 +1038,17 @@ button {
 }
 
 .plaque-sign {
-  padding: 6px 26px;
-  border: 2px solid var(--gold);
-  background: linear-gradient(180deg, #1b1713 0%, #2a2118 100%);
-  border-radius: 4px;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 600;
+  padding: 6px 28px;
+  border: 2px solid #d4af68;
+  background: linear-gradient(180deg, #211912 0%, #302318 55%, #1c150f 100%);
+  border-radius: 2px;
+  font-family: var(--font-calligraphy);
+  font-size: 28px;
+  font-weight: 400;
   letter-spacing: 8px;
-  color: #edd7a8;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color: #f4deb0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 0 0 2px rgba(212, 175, 104, 0.26), inset 0 0 18px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.52);
 }
 
 .courtyard-scroll {
@@ -1229,10 +1273,10 @@ button {
 .footer-note {
   text-align: center;
   padding: 20px 16px 32px;
-  font-family: var(--font-serif);
-  font-size: 12px;
+  font-family: var(--font-kai);
+  font-size: 13.5px;
   color: var(--ink-muted);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   border-top: 1px solid rgba(203, 168, 104, 0.08);
 }
 
@@ -1300,25 +1344,27 @@ button {
 
 .iso-plaque-btn {
   cursor: pointer;
-  font-size: 18px;
-  padding: 4px 18px;
-  letter-spacing: 6px;
+  font-size: 26px;
+  padding: 4px 22px;
+  letter-spacing: 7px;
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .iso-plaque-btn:hover {
   transform: translateY(-1px);
-  border-color: #f0d7a0;
+  border-color: #f4dca6;
 }
 
 .iso-motto {
-  font-size: 12px;
-  color: rgba(235, 227, 208, 0.8);
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(11, 15, 21, 0.56);
+  font-family: var(--font-kai);
+  font-size: 13.5px;
+  color: rgba(242, 232, 210, 0.88);
+  padding: 2px 10px;
+  border-radius: 3px;
+  border-left: 2px solid rgba(203, 168, 104, 0.55);
+  background: rgba(11, 15, 21, 0.62);
   backdrop-filter: blur(6px);
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
 }
 
 .iso-popover {
@@ -1355,14 +1401,14 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-mid);
-  font-family: var(--font-serif);
-  font-size: 12px;
-  letter-spacing: 0.6px;
+  font-family: var(--font-kai);
+  font-size: 13.5px;
+  letter-spacing: 1px;
   transition: all 0.2s ease;
 }
 
@@ -1508,19 +1554,20 @@ button {
 }
 
 .iso-dock-glyph {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-calligraphy);
+  font-size: 20px;
+  font-weight: 400;
   border: 1px solid currentColor;
 }
 
 .iso-dock-name {
-  font-size: 10px;
+  font-family: var(--font-kai);
+  font-size: 11.5px;
   color: var(--ink-mid);
   white-space: nowrap;
 }

@@ -702,23 +702,27 @@ function drawBackWallsAndPortal(
       ctx.stroke();
       ctx.restore();
 
-      // Portal plaque label
-      const labelY = my - 39 * zoom + Math.sin(time * 2.2) * 2 * zoom;
+      // Portal plaque label (lacquered antique tablet with double gilt border)
+      const labelY = my - 41 * zoom + Math.sin(time * 2.2) * 2 * zoom;
       ctx.save();
-      ctx.font = `600 ${Math.round(12 * zoom)}px "Noto Serif SC", "Songti SC", serif`;
+      ctx.font = `400 ${Math.round(14 * zoom)}px "STXinwei", "华文新魏", "STLiti", "华文隶书", "Ma Shan Zheng", serif`;
       const text = '历代时空门';
-      const tw = ctx.measureText(text).width + 16 * zoom;
-      const th = 20 * zoom;
-      ctx.fillStyle = hoveredPortal ? 'rgba(185, 60, 52, 0.95)' : 'rgba(16, 21, 28, 0.86)';
-      ctx.strokeStyle = hoveredPortal ? '#f0d394' : 'rgba(203, 168, 104, 0.6)';
-      ctx.lineWidth = 1;
-      roundRect(ctx, mx - tw * 0.5, labelY - th * 0.5, tw, th, 999);
+      const tw = ctx.measureText(text).width + 20 * zoom;
+      const th = 22 * zoom;
+      ctx.fillStyle = hoveredPortal ? 'rgba(154, 42, 34, 0.96)' : 'rgba(22, 18, 14, 0.92)';
+      ctx.strokeStyle = hoveredPortal ? '#f6dfb0' : '#cba868';
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, mx - tw * 0.5, labelY - th * 0.5, tw, th, 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#f5ecd8';
+      ctx.strokeStyle = 'rgba(240, 214, 156, 0.34)';
+      ctx.lineWidth = 0.8;
+      roundRect(ctx, mx - tw * 0.5 + 2.5, labelY - th * 0.5 + 2.5, tw - 5, th - 5, 1);
+      ctx.stroke();
+      ctx.fillStyle = '#f8eed8';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, mx, labelY + 0.5);
+      ctx.fillText(text, mx, labelY + 0.8);
       ctx.restore();
     }
   }
@@ -1310,21 +1314,27 @@ function drawCharacter(
   ctx.arc(0, -32 + bob, 3.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Floating nameplate pill
-  const labelY = -47 + bob;
-  ctx.font = `600 11px "Noto Serif SC", "Songti SC", serif`;
-  const tw = ctx.measureText(label).width + 12;
-  roundRect(ctx, -tw * 0.5, labelY - 8.5, tw, 17, 999);
-  ctx.fillStyle = isHovered ? 'rgba(203, 168, 104, 0.95)' : 'rgba(13, 18, 25, 0.82)';
+  // Floating antique scroll-slip nameplate
+  const labelY = -48 + bob;
+  ctx.font = `400 13px "STKaiti", "华文楷体", "KaiTi", "楷体", "Noto Serif SC", serif`;
+  const tw = ctx.measureText(label).width + 18;
+  roundRect(ctx, -tw * 0.5, labelY - 9.5, tw, 19, 2);
+  ctx.fillStyle = isHovered ? 'rgba(208, 174, 108, 0.96)' : 'rgba(18, 16, 14, 0.88)';
   ctx.fill();
-  ctx.strokeStyle = isHovered ? '#f7e9c4' : accentColor;
+  ctx.strokeStyle = isHovered ? '#faeed0' : accentColor;
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.fillStyle = isHovered ? '#141921' : '#f2ead9';
+  // Tiny cinnabar seal dot accent on left of sage slip
+  if (isSage && !isHovered) {
+    ctx.fillStyle = '#b93c34';
+    ctx.fillRect(-tw * 0.5 + 3, labelY - 5, 2.2, 10);
+  }
+
+  ctx.fillStyle = isHovered ? '#161310' : '#f4ebd8';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, 0, labelY + 0.5);
+  ctx.fillText(label, isSage && !isHovered ? 1.5 : 0, labelY + 0.6);
 
   ctx.restore();
 }
@@ -1519,12 +1529,12 @@ export function renderIsometricCourtyard(params: RenderSceneParams): void {
     const pos = isoToScreen(ft.x, ft.y, originX, originY, zoom);
     ctx.save();
     ctx.globalAlpha = 1 - p * p;
-    ctx.font = `600 ${Math.round(13 * Math.max(0.85, zoom))}px "Noto Serif SC", "Songti SC", serif`;
+    ctx.font = `400 ${Math.round(17 * Math.max(0.88, zoom))}px "Ma Shan Zheng", "STXingkai", "华文行楷", "STKaiti", "KaiTi", serif`;
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0e1319';
-    ctx.fillText(ft.text, pos.sx + 1, pos.sy - 56 * zoom - p * 34 * zoom + 1);
+    ctx.fillStyle = '#0d1014';
+    ctx.fillText(ft.text, pos.sx + 1.2, pos.sy - 58 * zoom - p * 34 * zoom + 1.2);
     ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, pos.sx, pos.sy - 56 * zoom - p * 34 * zoom);
+    ctx.fillText(ft.text, pos.sx, pos.sy - 58 * zoom - p * 34 * zoom);
     ctx.restore();
   }
 }
