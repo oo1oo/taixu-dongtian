@@ -77,10 +77,18 @@
 ```mermaid
 flowchart TD
     UI["交互表现层 (React 18 + 新中式水墨宣纸设计系统)"]
-    UI --> Home["太虚总览 (灵签/心性罗盘/心境录)"]
+    subgraph Courtyard["2.5D 等距水墨庭院引擎"]
+      IsoRenderer["isometricRenderer.ts (Painter's Algorithm + 12灵物微动绘制)"]
+      IsoView["IsometricCourtyard.tsx (漫游/营造/平移缩放/月洞门穿越)"]
+    end
+
+    UI --> Home["水墨洞天 (2.5D 庭院主舞台/灵签/罗盘/心境录)"]
     UI --> Sages["三教圣殿 (焚香问道/双圣论道)"]
     UI --> Travel["历代穿越 (星河时间轴/分支剧场)"]
-    UI --> Forge["壶中造物 (自建洞天/卷轴工坊)"]
+    UI --> Forge["壶中造物 (2.5D 庭院营造/卷轴工坊)"]
+    Home --> IsoView
+    Forge --> IsoView
+    IsoView --> IsoRenderer
 
     Home --> Engine["核心引擎层 (src/engine)"]
     Sages --> Engine

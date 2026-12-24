@@ -140,7 +140,7 @@ export default function App() {
   };
 
   const navItems: { id: ViewTab; label: string; icon: JSX.Element }[] = [
-    { id: 'home', label: '太虚总览', icon: <Sparkles size={14} /> },
+    { id: 'home', label: '水墨洞天', icon: <Sparkles size={14} /> },
     { id: 'sages', label: '三教圣殿', icon: <Flame size={14} /> },
     { id: 'travel', label: '历代穿越', icon: <Compass size={14} /> },
     { id: 'forge', label: '壶中造物', icon: <Hammer size={14} /> },

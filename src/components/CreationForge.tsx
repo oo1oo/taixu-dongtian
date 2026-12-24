@@ -1,27 +1,9 @@
 import { useRef, useState } from 'react';
-import {
-  CloudRain,
-  Download,
-  Eraser,
-  Hammer,
-  Plus,
-  ScrollText,
-  Snowflake,
-  Sparkles,
-  Sun,
-  Upload,
-  Wind,
-} from 'lucide-react';
-import {
-  COURTYARD_ELEMENTS,
-  COURTYARD_GRID_COLS,
-  COURTYARD_GRID_ROWS,
-  COURTYARD_TEMPLATES,
-  WEATHER_OPTIONS,
-} from '../data/courtyardCatalog';
-import { playChimeChord, playGuqinNote } from '../engine/audioAmbient';
-import { exportJsonFile, formatMindDelta, type StateUpdater } from '../engine/storage';
-import type { Scenario, WeatherMode, UserState } from '../types/world';
+import { Hammer, Plus, ScrollText, Sparkles, Upload } from 'lucide-react';
+import { playChimeChord } from '../engine/audioAmbient';
+import type { StateUpdater } from '../engine/storage';
+import type { Scenario, UserState } from '../types/world';
+import { IsometricCourtyard } from './IsometricCourtyard';
 
 interface CreationForgeProps {
   state: UserState;
@@ -44,9 +26,6 @@ export function CreationForge({
   onToast,
 }: CreationForgeProps) {
   const [subTab, setSubTab] = useState<'courtyard' | 'scroll'>('courtyard');
-  const [selectedTool, setSelectedTool] = useState<string>('bamboo-grove');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | 'dao' | 'zen' | 'ren' | 'nature'>('all');
-  const [activeNote, setActiveNote] = useState<string>('轻点画卷空位安放灵物；点击已放灵物可静观吟咏。');
   const importScrollRef = useRef<HTMLInputElement | null>(null);
 
   // Scroll Builder state
@@ -69,77 +48,6 @@ export function CreationForge({
       sealName: '魏晋风骨',
     },
   ]);
-
-  const { courtyard } = state;
-
-  const visibleElements =
-    categoryFilter === 'all'
-      ? COURTYARD_ELEMENTS
-      : COURTYARD_ELEMENTS.filter((el) => el.category === categoryFilter);
-
-  const weatherIcon = (w: WeatherMode) => {
-    switch (w) {
-      case 'clear':
-        return <Sun size={13} />;
-      case 'rain':
-        return <CloudRain size={13} />;
-      case 'snow':
-        return <Snowflake size={13} />;
-      default:
-        return <Wind size={13} />;
-    }
-  };
-
-  const handleCellClick = (x: number, y: number) => {
-    const existing = courtyard.items.find((i) => i.x === x && i.y === y);
-
-    if (selectedTool === 'erase') {
-      if (existing) {
-        updater.updateCourtyard({
-          ...courtyard,
-          items: courtyard.items.filter((i) => i.id !== existing.id),
-        });
-        playGuqinNote(0, state.soundEnabled, 0.04);
-        setActiveNote('已拂去一处旧景，留白亦是好山水。');
-      }
-      return;
-    }
-
-    if (existing) {
-      const meta = COURTYARD_ELEMENTS.find((e) => e.id === existing.elementId);
-      if (meta) {
-        playGuqinNote((x + y) % 6, state.soundEnabled, 0.07);
-        updater.addStats(meta.resonance);
-        setActiveNote(`「${meta.name}」：${meta.poetry}（${formatMindDelta(meta.resonance)}）`);
-      }
-      return;
-    }
-
-    const meta = COURTYARD_ELEMENTS.find((e) => e.id === selectedTool);
-    if (!meta) return;
-
-    const newItem = {
-      id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      elementId: meta.id,
-      x,
-      y,
-    };
-    updater.updateCourtyard({
-      ...courtyard,
-      items: [...courtyard.items, newItem],
-    });
-    updater.addStats(meta.resonance);
-    playGuqinNote((x + y) % 6, state.soundEnabled, 0.06);
-    setActiveNote(`安放「${meta.name}」：${meta.poetry}`);
-  };
-
-  const applyTemplate = (tplId: string) => {
-    const tpl = COURTYARD_TEMPLATES.find((t) => t.id === tplId);
-    if (!tpl) return;
-    updater.updateCourtyard(tpl.state);
-    playChimeChord(state.soundEnabled);
-    onToast(`已化境为「${tpl.name}」`);
-  };
 
   const handleSaveCustomScenario = () => {
     const title = scTitle.trim();
@@ -247,7 +155,7 @@ export function CreationForge({
         <div>
           <h2 className="section-title">壶中造物</h2>
           <p className="section-sub">
-            方寸庭院纳天地，一卷墨痕演古今。打造你的专属灵境与穿越剧本。
+            2.5D 水墨洞天随心营造，一卷墨痕演古今。
           </p>
         </div>
 
@@ -256,7 +164,7 @@ export function CreationForge({
             className={`btn-ghost ${subTab === 'courtyard' ? 'active' : ''}`}
             onClick={() => setSubTab('courtyard')}
           >
-            <Hammer size={14} /> 自建洞天
+            <Hammer size={14} /> 2.5D 洞天营造
           </button>
           <button
             className={`btn-ghost ${subTab === 'scroll' ? 'active' : ''}`}
@@ -268,214 +176,14 @@ export function CreationForge({
       </div>
 
       {subTab === 'courtyard' ? (
-        <div className="forge-layout">
-          <section className="panel courtyard-frame">
-            <div className="courtyard-plaque-bar">
-              <div className="plaque-sign">{courtyard.plaque || '壶中太虚'}</div>
-              <div className="serif" style={{ fontSize: 13, color: 'var(--ink-muted)', letterSpacing: 2 }}>
-                “{courtyard.motto || '山中何所有，岭上多白云'}”
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {WEATHER_OPTIONS.map((w) => (
-                  <button
-                    key={w.id}
-                    className={`btn-ghost ${courtyard.weather === w.id ? 'active' : ''}`}
-                    style={{ padding: '4px 11px', fontSize: 12 }}
-                    onClick={() => {
-                      updater.updateCourtyard({ ...courtyard, weather: w.id });
-                      playGuqinNote(5, state.soundEnabled, 0.05);
-                    }}
-                  >
-                    {weatherIcon(w.id)} {w.label}
-                  </button>
-                ))}
-              </div>
-
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {COURTYARD_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    className="btn-ghost"
-                    style={{ padding: '4px 10px', fontSize: 11 }}
-                    onClick={() => applyTemplate(tpl.id)}
-                    title={tpl.desc}
-                  >
-                    {tpl.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={`courtyard-scroll weather-${courtyard.weather}`}>
-              {courtyard.weather === 'rain' && (
-                <div className="weather-particles" aria-hidden="true">
-                  {Array.from({ length: 24 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className="particle-rain"
-                      style={{
-                        left: `${(i * 4.3) % 100}%`,
-                        animationDelay: `${(i * 0.17) % 1.2}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-              {courtyard.weather === 'snow' && (
-                <div className="weather-particles" aria-hidden="true">
-                  {Array.from({ length: 22 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className="particle-snow"
-                      style={{
-                        left: `${(i * 4.7) % 100}%`,
-                        animationDelay: `${(i * 0.42) % 5}s`,
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-
-              <div className="courtyard-grid">
-                {Array.from({ length: COURTYARD_GRID_ROWS }).map((_, y) =>
-                  Array.from({ length: COURTYARD_GRID_COLS }).map((__, x) => {
-                    const placed = courtyard.items.find((i) => i.x === x && i.y === y);
-                    const meta = placed
-                      ? COURTYARD_ELEMENTS.find((e) => e.id === placed.elementId)
-                      : null;
-                    return (
-                      <button
-                        key={`${x}-${y}`}
-                        className={`grid-cell ${meta ? 'occupied' : ''}`}
-                        style={
-                          meta
-                            ? {
-                                background: meta.bgTint,
-                                borderColor: meta.color,
-                              }
-                            : undefined
-                        }
-                        onClick={() => handleCellClick(x, y)}
-                        title={meta ? `${meta.name}：${meta.poetry}` : '点击安放所选灵物'}
-                      >
-                        {meta ? (
-                          <>
-                            <span className="cell-glyph" style={{ color: meta.color }}>
-                              {meta.glyph}
-                            </span>
-                            <span className="cell-name">{meta.name}</span>
-                          </>
-                        ) : null}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-
-            <div className="outcome-banner" style={{ marginTop: 14 }}>
-              {activeNote}
-            </div>
-
-            <div className="form-row-2" style={{ marginTop: 14 }}>
-              <div>
-                <label className="form-label">洞天匾额</label>
-                <input
-                  className="text-input"
-                  maxLength={8}
-                  value={courtyard.plaque}
-                  onChange={(e) =>
-                    updater.updateCourtyard({ ...courtyard, plaque: e.target.value })
-                  }
-                />
-              </div>
-              <div>
-                <label className="form-label">心境题词</label>
-                <input
-                  className="text-input"
-                  maxLength={28}
-                  value={courtyard.motto}
-                  onChange={(e) =>
-                    updater.updateCourtyard({ ...courtyard, motto: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-          </section>
-
-          <aside className="panel palette-panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="serif" style={{ fontSize: 16, letterSpacing: 2, color: 'var(--gold)' }}>
-                造景灵物库
-              </span>
-              <button
-                className="icon-btn"
-                title="导出庭院 JSON"
-                onClick={() => exportJsonFile(courtyard, 'taixu-courtyard.json')}
-              >
-                <Download size={14} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 10 }}>
-              {([
-                ['all', '全部'],
-                ['dao', '道'],
-                ['zen', '禅'],
-                ['ren', '儒'],
-                ['nature', '山水'],
-              ] as const).map(([key, label]) => (
-                <button
-                  key={key}
-                  className={`btn-ghost ${categoryFilter === key ? 'active' : ''}`}
-                  style={{ padding: '3px 10px', fontSize: 11 }}
-                  onClick={() => setCategoryFilter(key)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            <div className="palette-grid">
-              {visibleElements.map((el) => (
-                <button
-                  key={el.id}
-                  className={`palette-item ${selectedTool === el.id ? 'selected' : ''}`}
-                  onClick={() => {
-                    setSelectedTool(el.id);
-                    playGuqinNote(1, state.soundEnabled, 0.04);
-                  }}
-                >
-                  <span
-                    className="palette-glyph"
-                    style={{ color: el.color, background: el.bgTint }}
-                  >
-                    {el.glyph}
-                  </span>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="serif" style={{ fontSize: 12, color: 'var(--ink-light)' }}>
-                      {el.name}
-                    </div>
-                    <div style={{ fontSize: 10, color: 'var(--ink-muted)' }}>
-                      {el.categoryLabel}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <button
-              className={`btn-ghost ${selectedTool === 'erase' ? 'active' : ''}`}
-              style={{ width: '100%', marginTop: 12 }}
-              onClick={() => setSelectedTool('erase')}
-            >
-              <Eraser size={14} /> 拂尘移除模式
-            </button>
-          </aside>
-        </div>
+        <IsometricCourtyard
+          state={state}
+          updater={updater}
+          initialMode="build"
+          height={640}
+          onEnterPortal={() => onPlayScenario('pre-qin-hangu')}
+          onToast={onToast}
+        />
       ) : (
         <section className="panel" style={{ padding: '26px 28px', maxWidth: 860, margin: '0 auto' }}>
           <div className="section-heading">

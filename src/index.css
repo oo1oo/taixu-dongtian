@@ -1240,6 +1240,7 @@ button {
 @media (max-width: 960px) {
   .hero-grid,
   .home-lower,
+  .home-tri-grid,
   .sages-layout,
   .forge-layout {
     grid-template-columns: 1fr;
@@ -1252,6 +1253,311 @@ button {
   }
   .debate-controls {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ===========================
+   2.5D Isometric Ink Courtyard
+   =========================== */
+.iso-stage-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  overflow: hidden;
+  border: 1px solid rgba(203, 168, 104, 0.34);
+  background: #0d1218;
+  user-select: none;
+}
+
+.iso-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.iso-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.iso-plaque-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.iso-plaque-btn {
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px 18px;
+  letter-spacing: 6px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.iso-plaque-btn:hover {
+  transform: translateY(-1px);
+  border-color: #f0d7a0;
+}
+
+.iso-motto {
+  font-size: 12px;
+  color: rgba(235, 227, 208, 0.8);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(11, 15, 21, 0.56);
+  backdrop-filter: blur(6px);
+  letter-spacing: 1.5px;
+}
+
+.iso-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  width: 240px;
+  padding: 14px;
+  z-index: 20;
+}
+
+.iso-hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.iso-pill-bar,
+.iso-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.72);
+  border: 1px solid rgba(203, 168, 104, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+.iso-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-mid);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  transition: all 0.2s ease;
+}
+
+.iso-mini-btn:hover {
+  color: var(--ink-light);
+  background: rgba(203, 168, 104, 0.12);
+}
+
+.iso-mini-btn.active {
+  color: #141921;
+  background: linear-gradient(135deg, #dcc085, #b99352);
+  font-weight: 600;
+}
+
+.iso-tooltip {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.86);
+  border: 1px solid rgba(203, 168, 104, 0.45);
+  color: #f3e4c3;
+  font-size: 13px;
+  letter-spacing: 1px;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+}
+
+.iso-hud-bottom {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.iso-hud-bottom > * {
+  pointer-events: auto;
+}
+
+.iso-hint {
+  font-size: 12px;
+  color: rgba(235, 227, 208, 0.72);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.56);
+  border: 1px solid rgba(203, 168, 104, 0.14);
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.iso-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 28px);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(13, 18, 25, 0.88);
+  border: 1px solid rgba(203, 168, 104, 0.36);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.iso-dock-cats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.iso-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(203, 168, 104, 0.22);
+  background: transparent;
+  color: var(--ink-mid);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  transition: all 0.18s ease;
+}
+
+.iso-cat-btn.active {
+  background: rgba(203, 168, 104, 0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.iso-cat-btn.active-erase {
+  background: rgba(185, 60, 52, 0.24);
+  border-color: #d87066;
+  color: #f3b0aa;
+}
+
+.iso-dock-items {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.iso-dock-item {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(203, 168, 104, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.18s ease;
+}
+
+.iso-dock-item:hover {
+  border-color: rgba(203, 168, 104, 0.5);
+  background: rgba(203, 168, 104, 0.1);
+}
+
+.iso-dock-item.selected {
+  border-color: var(--gold);
+  background: rgba(203, 168, 104, 0.2);
+  transform: translateY(-2px);
+}
+
+.iso-dock-glyph {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.iso-dock-name {
+  font-size: 10px;
+  color: var(--ink-mid);
+  white-space: nowrap;
+}
+
+/* Home 3-Column Lower Dashboard */
+.home-tri-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.12fr 0.96fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.quick-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  width: 100%;
+}
+
+@media (max-width: 1080px) {
+  .home-tri-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-tri-grid {
+    grid-template-columns: 1fr;
+  }
+  .iso-hint {
+    display: none;
+  }
+  .iso-tooltip {
+    top: auto;
+    bottom: 66px;
   }
 }
 

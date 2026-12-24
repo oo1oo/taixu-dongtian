@@ -1,7 +1,7 @@
 import type { CourtyardElement, CourtyardState, WeatherMode } from '../types/world';
 
-export const COURTYARD_GRID_COLS = 8;
-export const COURTYARD_GRID_ROWS = 5;
+export const COURTYARD_GRID_COLS = 10;
+export const COURTYARD_GRID_ROWS = 8;
 
 export const COURTYARD_ELEMENTS: CourtyardElement[] = [
   {
@@ -150,6 +150,14 @@ export const COURTYARD_ELEMENTS: CourtyardElement[] = [
   },
 ];
 
+export const COURTYARD_ELEMENT_MAP: Record<string, CourtyardElement> = Object.fromEntries(
+  COURTYARD_ELEMENTS.map((el) => [el.id, el])
+);
+
+export function getCourtyardElement(id: string): CourtyardElement | undefined {
+  return COURTYARD_ELEMENT_MAP[id];
+}
+
 export const WEATHER_OPTIONS: { id: WeatherMode; label: string; poetry: string }[] = [
   { id: 'mist', label: '晓雾', poetry: '远山如黛，薄雾生烟' },
   { id: 'clear', label: '晴岚', poetry: '天朗气清，松影入窗' },
@@ -161,62 +169,88 @@ export const COURTYARD_TEMPLATES: { id: string; name: string; desc: string; stat
   {
     id: 'zhongnan',
     name: '终南茅庐',
-    desc: '道风清旷 · 松竹围炉观星',
+    desc: '道风清旷 · 观星草堂、松竹围炉与碧池仙鹤',
     state: {
-      plaque: '壶中太虚',
+      plaque: '太虚洞天',
       motto: '山中何所有，岭上多白云',
       weather: 'mist',
       items: [
-        { id: 't1-1', elementId: 'old-pine', x: 1, y: 0 },
-        { id: 't1-2', elementId: 'stargaze-platform', x: 4, y: 0 },
-        { id: 't1-3', elementId: 'bamboo-grove', x: 7, y: 1 },
-        { id: 't1-4', elementId: 'academy-hall', x: 3, y: 2 },
-        { id: 't1-5', elementId: 'alchemy-furnace', x: 5, y: 2 },
-        { id: 't1-6', elementId: 'guqin-table', x: 2, y: 3 },
-        { id: 't1-7', elementId: 'crane-spirit', x: 6, y: 3 },
-        { id: 't1-8', elementId: 'lotus-pond', x: 4, y: 4 },
+        { id: 't1-p1', elementId: 'old-pine', x: 1, y: 1 },
+        { id: 't1-b1', elementId: 'bamboo-grove', x: 8, y: 1 },
+        { id: 't1-b2', elementId: 'bamboo-grove', x: 9, y: 2 },
+        { id: 't1-st', elementId: 'stargaze-platform', x: 7, y: 1 },
+        { id: 't1-hall', elementId: 'academy-hall', x: 4, y: 1 },
+        { id: 't1-scr', elementId: 'scroll-rack', x: 2, y: 1 },
+        { id: 't1-l1', elementId: 'palace-lantern', x: 3, y: 2 },
+        { id: 't1-l2', elementId: 'palace-lantern', x: 5, y: 2 },
+        { id: 't1-cen', elementId: 'alchemy-furnace', x: 4, y: 3 },
+        { id: 't1-pv', elementId: 'stele-pavilion', x: 7, y: 4 },
+        { id: 't1-qin', elementId: 'guqin-table', x: 2, y: 5 },
+        { id: 't1-lp1', elementId: 'lotus-pond', x: 5, y: 5 },
+        { id: 't1-lp2', elementId: 'lotus-pond', x: 6, y: 5 },
+        { id: 't1-lp3', elementId: 'lotus-pond', x: 5, y: 6 },
+        { id: 't1-plum', elementId: 'plum-tree', x: 1, y: 6 },
+        { id: 't1-cr', elementId: 'crane-spirit', x: 7, y: 6 },
+        { id: 't1-p2', elementId: 'old-pine', x: 9, y: 6 },
+        { id: 't1-l3', elementId: 'palace-lantern', x: 3, y: 6 },
       ],
     },
   },
   {
     id: 'jiangnan-zen',
     name: '江南禅院',
-    desc: '佛意空明 · 暮雨荷池古灯',
+    desc: '佛意空明 · 暮雨荷池、碑亭古灯与修竹',
     state: {
       plaque: '澄明小筑',
       motto: '本来无一物，何处惹尘埃',
       weather: 'rain',
       items: [
-        { id: 't2-1', elementId: 'bamboo-grove', x: 0, y: 0 },
-        { id: 't2-2', elementId: 'bamboo-grove', x: 1, y: 0 },
-        { id: 't2-3', elementId: 'stele-pavilion', x: 4, y: 1 },
-        { id: 't2-4', elementId: 'palace-lantern', x: 2, y: 2 },
-        { id: 't2-5', elementId: 'lotus-pond', x: 4, y: 2 },
-        { id: 't2-6', elementId: 'lotus-pond', x: 5, y: 2 },
-        { id: 't2-7', elementId: 'palace-lantern', x: 6, y: 2 },
-        { id: 't2-8', elementId: 'guqin-table', x: 3, y: 4 },
-        { id: 't2-9', elementId: 'plum-tree', x: 6, y: 4 },
+        { id: 't2-b1', elementId: 'bamboo-grove', x: 1, y: 1 },
+        { id: 't2-b2', elementId: 'bamboo-grove', x: 2, y: 1 },
+        { id: 't2-b3', elementId: 'bamboo-grove', x: 8, y: 1 },
+        { id: 't2-b4', elementId: 'bamboo-grove', x: 9, y: 1 },
+        { id: 't2-pv', elementId: 'stele-pavilion', x: 5, y: 1 },
+        { id: 't2-hall', elementId: 'academy-hall', x: 3, y: 1 },
+        { id: 't2-lp1', elementId: 'lotus-pond', x: 4, y: 4 },
+        { id: 't2-lp2', elementId: 'lotus-pond', x: 5, y: 4 },
+        { id: 't2-lp3', elementId: 'lotus-pond', x: 6, y: 4 },
+        { id: 't2-lp4', elementId: 'lotus-pond', x: 4, y: 5 },
+        { id: 't2-lp5', elementId: 'lotus-pond', x: 5, y: 5 },
+        { id: 't2-l1', elementId: 'palace-lantern', x: 3, y: 3 },
+        { id: 't2-l2', elementId: 'palace-lantern', x: 7, y: 3 },
+        { id: 't2-l3', elementId: 'palace-lantern', x: 3, y: 6 },
+        { id: 't2-cen', elementId: 'alchemy-furnace', x: 5, y: 2 },
+        { id: 't2-qin', elementId: 'guqin-table', x: 7, y: 5 },
+        { id: 't2-plum', elementId: 'plum-tree', x: 1, y: 6 },
+        { id: 't2-cr', elementId: 'crane-spirit', x: 6, y: 6 },
       ],
     },
   },
   {
     id: 'bailu-academy',
     name: '白鹿书院',
-    desc: '儒风浩荡 · 雪夜藏书咏梅',
+    desc: '儒风浩荡 · 雪夜藏阁、梅林古松与暖灯讲堂',
     state: {
       plaque: '致知草堂',
       motto: '为天地立心，为生民立命',
       weather: 'snow',
       items: [
-        { id: 't3-1', elementId: 'old-pine', x: 0, y: 1 },
-        { id: 't3-2', elementId: 'scroll-rack', x: 2, y: 1 },
-        { id: 't3-3', elementId: 'academy-hall', x: 4, y: 1 },
-        { id: 't3-4', elementId: 'scroll-rack', x: 6, y: 1 },
-        { id: 't3-5', elementId: 'plum-tree', x: 1, y: 3 },
-        { id: 't3-6', elementId: 'plum-tree', x: 6, y: 3 },
-        { id: 't3-7', elementId: 'palace-lantern', x: 3, y: 3 },
-        { id: 't3-8', elementId: 'palace-lantern', x: 5, y: 3 },
-        { id: 't3-9', elementId: 'guqin-table', x: 4, y: 4 },
+        { id: 't3-p1', elementId: 'old-pine', x: 1, y: 1 },
+        { id: 't3-s1', elementId: 'scroll-rack', x: 3, y: 1 },
+        { id: 't3-hall', elementId: 'academy-hall', x: 5, y: 1 },
+        { id: 't3-s2', elementId: 'scroll-rack', x: 7, y: 1 },
+        { id: 't3-p2', elementId: 'old-pine', x: 9, y: 1 },
+        { id: 't3-l1', elementId: 'palace-lantern', x: 3, y: 2 },
+        { id: 't3-l2', elementId: 'palace-lantern', x: 7, y: 2 },
+        { id: 't3-cen', elementId: 'alchemy-furnace', x: 5, y: 3 },
+        { id: 't3-plum1', elementId: 'plum-tree', x: 2, y: 5 },
+        { id: 't3-plum2', elementId: 'plum-tree', x: 8, y: 5 },
+        { id: 't3-qin', elementId: 'guqin-table', x: 5, y: 5 },
+        { id: 't3-lp1', elementId: 'lotus-pond', x: 2, y: 6 },
+        { id: 't3-lp2', elementId: 'lotus-pond', x: 3, y: 6 },
+        { id: 't3-l3', elementId: 'palace-lantern', x: 4, y: 6 },
+        { id: 't3-l4', elementId: 'palace-lantern', x: 6, y: 6 },
+        { id: 't3-st', elementId: 'stargaze-platform', x: 8, y: 6 },
       ],
     },
   },
