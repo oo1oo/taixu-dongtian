@@ -1646,6 +1646,258 @@ button {
   }
 }
 
+/* ======================================
+   Song/Yuan Ink-Wash Artwork Integration
+   ====================================== */
+.sage-art-header {
+  background-size: cover;
+  background-repeat: no-repeat;
+  min-height: 92px;
+  align-items: center !important;
+  border-bottom: 1px solid rgba(203, 168, 104, 0.28);
+}
+
+.debate-dual-banner {
+  position: relative;
+  height: 118px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(203, 168, 104, 0.28);
+}
+
+.debate-half-art {
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: transform 0.6s ease;
+}
+
+.debate-dual-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(12,16,22,0.28) 0%, rgba(12,16,22,0.72) 50%, rgba(12,16,22,0.28) 100%),
+    linear-gradient(180deg, rgba(12,16,22,0.18) 0%, rgba(12,16,22,0.72) 100%);
+  pointer-events: none;
+}
+
+.debate-dual-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  letter-spacing: 5px;
+  color: #f6ead0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.dynasty-cover-wrap {
+  position: relative;
+  height: 146px;
+  overflow: hidden;
+  background: #10141a;
+}
+
+.dynasty-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s ease;
+}
+
+.dynasty-card:hover .dynasty-cover-img {
+  transform: scale(1.05);
+}
+
+.dynasty-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10,14,20,0.45) 0%, rgba(10,14,20,0.08) 45%, rgba(20,26,34,0.96) 100%);
+  pointer-events: none;
+}
+
+.dynasty-cover-badges {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.story-art-banner {
+  height: 112px;
+  background-size: cover;
+  background-repeat: no-repeat;
+  padding: 12px 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.ending-scroll-frame {
+  display: block;
+  max-width: 440px;
+  margin: 0 auto 14px;
+  padding: 7px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(203, 168, 104, 0.55);
+  background: #efe7d4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: transform 0.25s ease;
+}
+
+.ending-scroll-frame:hover {
+  transform: scale(1.02);
+}
+
+.ending-scroll-frame img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+
+/* Home Five-Sages Gallery */
+.gallery-section {
+  margin-top: 22px;
+  padding: 20px 22px 22px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.gallery-card {
+  background: rgba(17, 22, 30, 0.72);
+  border: 1px solid rgba(203, 168, 104, 0.24);
+  border-radius: 10px;
+  padding: 7px 7px 10px;
+  text-align: left;
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.gallery-frame {
+  aspect-ratio: 16 / 10;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #efe7d4;
+  border: 1px solid rgba(203, 168, 104, 0.28);
+}
+
+.gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.gallery-card:hover .gallery-img {
+  transform: scale(1.06);
+}
+
+.gallery-meta {
+  padding: 8px 4px 0;
+}
+
+.gallery-title {
+  font-size: 16.5px;
+  color: #f3e6ca;
+  letter-spacing: 1px;
+  line-height: 1.25;
+}
+
+.gallery-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Artwork Lightbox */
+.lightbox-panel {
+  max-width: 960px;
+  padding: 20px 24px 22px;
+}
+
+.lightbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.lightbox-mount {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(203, 168, 104, 0.48);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.24), 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: background 0.35s ease;
+}
+
+.lightbox-mount.is-light {
+  background: #efe7d4;
+}
+
+.lightbox-mount.is-dark {
+  background: #0f1318;
+}
+
+.lightbox-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+
+.lightbox-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lightbox-colophon {
+  margin: 0;
+  font-size: 15px;
+  color: #eadbb9;
+  letter-spacing: 1px;
+  flex: 1;
+  min-width: 240px;
+}
+
+@media (max-width: 1100px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .gallery-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .iso-dock-name {
   font-family: var(--font-kai);
   font-size: 11.5px;

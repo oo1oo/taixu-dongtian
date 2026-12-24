@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flame, MessageSquareText, Send, Sparkles, Swords } from 'lucide-react';
+import { Eye, Flame, MessageSquareText, Send, Sparkles, Swords } from 'lucide-react';
+import { getArtworkForSage, type SageArtwork } from '../data/artworks';
 import { DEBATE_PRESETS, SAGES, SCHOOL_META } from '../data/sages';
 import { playGuqinNote } from '../engine/audioAmbient';
 import { askSage, runSageDebate, type DebateResult } from '../engine/sageDialogue';
 import { formatMindDelta, type StateUpdater } from '../engine/storage';
 import type { Sage, School, UserState } from '../types/world';
+import { ArtworkLightbox } from './ArtworkLightbox';
 
 interface SagesHallProps {
   state: UserState;
@@ -43,6 +45,7 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
     source: 'preset',
   });
   const [debateLoading, setDebateLoading] = useState(false);
+  const [viewingArtwork, setViewingArtwork] = useState<SageArtwork | null>(null);
 
   useEffect(() => {
     if (initialSageId && SAGES.some((s) => s.id === initialSageId)) {
@@ -244,18 +247,24 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
             </aside>
 
             <section className="panel chat-chamber">
-              <div className="chat-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div
+                className="chat-header sage-art-header"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, rgba(12, 16, 22, 0.92) 0%, rgba(12, 16, 22, 0.72) 56%, rgba(12, 16, 22, 0.45) 100%), url(${getArtworkForSage(selectedSage.id).darkSrc})`,
+                  backgroundPosition: `center, ${getArtworkForSage(selectedSage.id).focalPos}`,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, position: 'relative', zIndex: 1 }}>
                   <div
                     className="sage-avatar"
-                    style={{ color: selectedSage.color, background: selectedSage.accentBg }}
+                    style={{ color: selectedSage.color, background: 'rgba(14, 18, 24, 0.78)' }}
                   >
                     {selectedSage.symbol}
                   </div>
                   <div>
-                    <div className="font-calligraphy" style={{ fontSize: 27, fontWeight: 400, letterSpacing: 4 }}>
+                    <div className="font-calligraphy" style={{ fontSize: 27, fontWeight: 400, letterSpacing: 4, textShadow: '0 2px 8px rgba(0,0,0,0.7)' }}>
                       {selectedSage.name}
-                      <span className="font-kai" style={{ fontSize: 13, color: 'var(--ink-muted)', marginLeft: 10, letterSpacing: 1.5 }}>
+                      <span className="font-kai" style={{ fontSize: 13, color: '#dfd6c2', marginLeft: 10, letterSpacing: 1.5 }}>
                         {selectedSage.dynasty} · {selectedSage.courtesy}
                       </span>
                     </div>
@@ -267,8 +276,9 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
                             fontSize: 11,
                             padding: '1px 8px',
                             borderRadius: 4,
-                            background: 'rgba(255,255,255,0.04)',
-                            color: 'var(--ink-mid)',
+                            background: 'rgba(12, 16, 22, 0.62)',
+                            border: '1px solid rgba(203, 168, 104, 0.25)',
+                            color: '#eae0cb',
                           }}
                         >
                           {t}
@@ -277,9 +287,18 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
                     </div>
                   </div>
                 </div>
-                <span className="tag-school" style={{ color: selectedSage.color }}>
-                  <Flame size={11} style={{ marginRight: 4 }} /> 焚香对谈
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative', zIndex: 1 }}>
+                  <button
+                    className="btn-ghost"
+                    style={{ padding: '4px 12px', fontSize: 12, background: 'rgba(12,16,22,0.72)' }}
+                    onClick={() => setViewingArtwork(getArtworkForSage(selectedSage.id))}
+                  >
+                    <Eye size={12} /> 赏原卷
+                  </button>
+                  <span className="tag-school" style={{ color: selectedSage.color, background: 'rgba(12,16,22,0.72)' }}>
+                    <Flame size={11} style={{ marginRight: 4 }} /> 焚香对谈
+                  </span>
+                </div>
               </div>
 
               <div className="chat-messages" ref={scrollRef}>
@@ -355,7 +374,29 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
           </div>
         </>
       ) : (
-        <section className="panel debate-container">
+        <section className="panel debate-container" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="debate-dual-banner">
+            <div
+              className="debate-half-art"
+              style={{
+                backgroundImage: `url(${getArtworkForSage(sageAId).darkSrc})`,
+                backgroundPosition: getArtworkForSage(sageAId).focalPos,
+              }}
+            />
+            <div
+              className="debate-half-art"
+              style={{
+                backgroundImage: `url(${getArtworkForSage(sageBId).darkSrc})`,
+                backgroundPosition: getArtworkForSage(sageBId).focalPos,
+              }}
+            />
+            <div className="debate-dual-scrim" />
+            <div className="debate-dual-title font-stele">
+              {SAGES.find((s) => s.id === sageAId)?.name} × {SAGES.find((s) => s.id === sageBId)?.name} · 论道
+            </div>
+          </div>
+
+          <div style={{ padding: '20px 26px 26px' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
             {DEBATE_PRESETS.map((preset) => (
               <button
@@ -450,7 +491,15 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
               {debateResult.synthesis}
             </div>
           </div>
+          </div>
         </section>
+      )}
+
+      {viewingArtwork && (
+        <ArtworkLightbox
+          artwork={viewingArtwork}
+          onClose={() => setViewingArtwork(null)}
+        />
       )}
     </div>
   );

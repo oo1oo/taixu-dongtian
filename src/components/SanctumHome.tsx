@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Compass, Flame, Hammer, ScrollText, Sparkles } from 'lucide-react';
+import { GALLERY_ARTWORKS, type SageArtwork } from '../data/artworks';
 import { ORACLE_SIGNS } from '../data/oracles';
 import { playChimeChord, playGuqinNote } from '../engine/audioAmbient';
 import { computeRealm, formatMindDelta, type StateUpdater } from '../engine/storage';
 import type { OracleSign, UserState, ViewTab } from '../types/world';
+import { ArtworkLightbox } from './ArtworkLightbox';
 import { IsometricCourtyard } from './IsometricCourtyard';
 import { MindCompass } from './MindCompass';
 
@@ -18,6 +20,7 @@ export function SanctumHome({ state, updater, onNavigate, onToast }: SanctumHome
   const realm = computeRealm(state.stats);
   const totalMind = state.stats.dao + state.stats.zen + state.stats.ren + state.stats.spirit;
   const [drawing, setDrawing] = useState(false);
+  const [viewingArtwork, setViewingArtwork] = useState<SageArtwork | null>(null);
 
   const currentOracle: OracleSign | undefined = state.lastOracleId
     ? ORACLE_SIGNS.find((o) => o.id === state.lastOracleId)
@@ -213,6 +216,52 @@ export function SanctumHome({ state, updater, onNavigate, onToast }: SanctumHome
           </div>
         </section>
       </div>
+
+      {/* Five Sages Ink-Wash Gallery */}
+      <section className="panel gallery-section">
+        <div className="section-heading" style={{ marginBottom: 14 }}>
+          <div>
+            <h2 className="section-title" style={{ fontSize: 19 }}>五圣水墨画廊 · 真迹鉴赏</h2>
+            <p className="section-sub">点击画卷展开高清鉴赏，可自由切换「宋画宣纸」与「黑漆描金」双版本</p>
+          </div>
+          <span className="tag-seal">典藏五卷</span>
+        </div>
+
+        <div className="gallery-grid">
+          {GALLERY_ARTWORKS.map((art) => (
+            <button
+              key={art.id}
+              className="gallery-card"
+              onClick={() => {
+                playGuqinNote(2, state.soundEnabled, 0.05);
+                setViewingArtwork(art);
+              }}
+            >
+              <div className="gallery-frame">
+                <img
+                  src={art.lightSrc}
+                  alt={art.title}
+                  className="gallery-img"
+                  style={{ objectPosition: art.focalPos }}
+                />
+              </div>
+              <div className="gallery-meta">
+                <div className="font-calligraphy gallery-title">{art.title}</div>
+                <div className="font-kai gallery-sub">{art.subtitle}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {viewingArtwork && (
+        <ArtworkLightbox
+          artwork={viewingArtwork}
+          onClose={() => setViewingArtwork(null)}
+          onAskSage={(sageId) => onNavigate('sages', { sageId })}
+          onTravel={(scenarioId) => onNavigate('travel', { scenarioId })}
+        />
+      )}
     </div>
   );
 }

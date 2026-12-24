@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Compass, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, Compass, Eye, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { getArtworkForScenario, type SageArtwork } from '../data/artworks';
 import { BUILTIN_SCENARIOS } from '../data/dynasties';
 import { playChimeChord, playGuqinNote, playTempleBell } from '../engine/audioAmbient';
 import { formatMindDelta, schoolBadgeLabel, type StateUpdater } from '../engine/storage';
 import type { Scenario, ScenarioEnding, SceneChoice, UserState } from '../types/world';
+import { ArtworkLightbox } from './ArtworkLightbox';
 
 interface DynastyTravelProps {
   state: UserState;
@@ -22,6 +24,7 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
   const [ending, setEnding] = useState<ScenarioEnding | null>(null);
   const [lastOutcome, setLastOutcome] = useState<string | null>(null);
   const [trail, setTrail] = useState<string[]>([]);
+  const [viewingArtwork, setViewingArtwork] = useState<SageArtwork | null>(null);
 
   const activeScenario = allScenarios.find((s) => s.id === activeScenarioId) ?? null;
 
@@ -95,19 +98,35 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
           </div>
         </div>
 
-        <article className="panel story-theater">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <span className="tag-seal">
+        <article className="panel story-theater" style={{ padding: 0, overflow: 'hidden' }}>
+          <div
+            className="story-art-banner"
+            style={{
+              backgroundImage: `linear-gradient(180deg, rgba(12,16,22,0.12) 0%, rgba(18,24,32,0.92) 100%), url(${getArtworkForScenario(activeScenario.id).darkSrc})`,
+              backgroundPosition: `center, ${getArtworkForScenario(activeScenario.id).focalPos}`,
+            }}
+          >
+            <span className="tag-seal" style={{ background: 'rgba(64, 18, 16, 0.88)' }}>
               {activeScenario.dynastyLabel} · {activeScenario.eraYear}
             </span>
+            <button
+              className="btn-ghost"
+              style={{ padding: '4px 11px', fontSize: 12, background: 'rgba(12,16,22,0.78)' }}
+              onClick={() => setViewingArtwork(getArtworkForScenario(activeScenario.id))}
+            >
+              <Eye size={12} /> 赏画卷
+            </button>
+          </div>
+
+          <div style={{ padding: '8px 30px 24px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <h2 className="font-calligraphy" style={{ fontSize: 36, fontWeight: 400, letterSpacing: 6, margin: '4px 0 4px', color: '#f5e8cc' }}>
+              《{activeScenario.title}》
+            </h2>
             <span style={{ fontSize: 13, color: activeScenario.accentColor }} className="serif">
               化身：{activeScenario.role}
             </span>
           </div>
-
-          <h2 className="font-calligraphy" style={{ fontSize: 38, fontWeight: 400, letterSpacing: 6, margin: '12px 0 6px', color: '#f5e8cc' }}>
-            《{activeScenario.title}》
-          </h2>
 
           {lastOutcome && !ending && (
             <div className="outcome-banner">
@@ -117,6 +136,16 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
 
           {ending ? (
             <div className="ending-card">
+              <button
+                className="ending-scroll-frame"
+                onClick={() => setViewingArtwork(getArtworkForScenario(activeScenario.id))}
+                title="点击放大鉴赏宋画原卷"
+              >
+                <img
+                  src={getArtworkForScenario(activeScenario.id).lightSrc}
+                  alt={getArtworkForScenario(activeScenario.id).title}
+                />
+              </button>
               <div style={{ fontSize: 12, color: 'var(--gold)', letterSpacing: 4 }} className="serif">
                 卷终 · 结局
               </div>
@@ -233,7 +262,15 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
               </>
             )
           )}
+          </div>
         </article>
+
+        {viewingArtwork && (
+          <ArtworkLightbox
+            artwork={viewingArtwork}
+            onClose={() => setViewingArtwork(null)}
+          />
+        )}
       </div>
     );
   }
@@ -256,29 +293,47 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
       <div className="timeline-grid">
         {allScenarios.map((sc) => {
           const done = state.completedScenarioIds.includes(sc.id);
+          const art = getArtworkForScenario(sc.id);
           return (
-            <div key={sc.id} className="card card-interactive dynasty-card">
-              <div className="dynasty-bar" style={{ background: sc.accentColor }} />
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span className="serif" style={{ fontSize: 13, color: sc.accentColor, letterSpacing: 1.5 }}>
+            <div key={sc.id} className="card card-interactive dynasty-card" style={{ padding: 0 }}>
+              <div className="dynasty-cover-wrap">
+                <img
+                  src={art.darkSrc}
+                  alt={sc.title}
+                  className="dynasty-cover-img"
+                  style={{ objectPosition: art.focalPos }}
+                />
+                <div className="dynasty-cover-scrim" />
+                <div className="dynasty-cover-badges">
+                  <span className="serif" style={{ fontSize: 12.5, color: '#f5e8cc', letterSpacing: 1.5, textShadow: '0 1px 6px rgba(0,0,0,0.85)' }}>
                     {sc.dynastyLabel}
                   </span>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
                     {sc.isCustom && (
-                      <span className="tag-school" style={{ color: '#7a9e71' }}>
-                        自创卷轴
+                      <span className="tag-school" style={{ color: '#9ed092', background: 'rgba(12,16,22,0.75)' }}>
+                        自创
                       </span>
                     )}
                     {done && (
-                      <span className="tag-seal" style={{ fontSize: 11 }}>
+                      <span className="tag-seal" style={{ fontSize: 11, background: 'rgba(120,32,26,0.86)' }}>
                         已通关
                       </span>
                     )}
+                    <button
+                      className="icon-btn"
+                      style={{ width: 26, height: 26, background: 'rgba(12,16,22,0.72)' }}
+                      title="赏析画卷"
+                      onClick={() => setViewingArtwork(art)}
+                    >
+                      <Eye size={12} />
+                    </button>
                   </div>
                 </div>
+              </div>
 
-                <h3 className="font-calligraphy" style={{ fontSize: 29, fontWeight: 400, letterSpacing: 4, margin: '8px 0 4px', color: '#f4e8ce' }}>
+              <div style={{ padding: '12px 18px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1, gap: 10 }}>
+              <div>
+                <h3 className="font-calligraphy" style={{ fontSize: 28, fontWeight: 400, letterSpacing: 4, margin: '0 0 4px', color: '#f4e8ce' }}>
                   《{sc.title}》
                 </h3>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginBottom: 10, lineHeight: 1.6 }}>
@@ -324,10 +379,22 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
                   </button>
                 )}
               </div>
+              </div>
             </div>
           );
         })}
       </div>
+
+      {viewingArtwork && (
+        <ArtworkLightbox
+          artwork={viewingArtwork}
+          onClose={() => setViewingArtwork(null)}
+          onTravel={(scenarioId) => {
+            const target = allScenarios.find((s) => s.id === scenarioId);
+            if (target) startScenario(target);
+          }}
+        />
+      )}
     </div>
   );
 }
