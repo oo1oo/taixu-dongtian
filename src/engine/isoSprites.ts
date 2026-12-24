@@ -1,6 +1,15 @@
 import { SCHOOL_META } from '../data/sages';
 import type { Sage, WeatherMode } from '../types/world';
-import { drawDiamond, drawIsoBox, roundRect, TILE_H, TILE_W } from './isoMath';
+import { drawIsoBox, roundRect, TILE_H, TILE_W } from './isoMath';
+
+const SHORT_SAGE_LABEL: Record<string, string> = {
+  laozi: '老子',
+  zhuangzi: '庄子',
+  huineng: '惠能',
+  xuanzang: '玄奘',
+  confucius: '孔子',
+  wangyangming: '阳明',
+};
 
 function drawGroundShadow(
   ctx: CanvasRenderingContext2D,
@@ -40,7 +49,6 @@ function drawDetailedRoof(
   const isSnow = weather === 'snow';
   const isLightDay = weather === 'mist' || weather === 'clear';
 
-  // Deep eave overhang shadow (檐下阴影)
   ctx.beginPath();
   ctx.moveTo(cx - hw, baseY + 1);
   ctx.lineTo(cx, baseY + hh + 2);
@@ -52,7 +60,6 @@ function drawDetailedRoof(
 
   const ridgeHalf = style === 'xieshan' ? hw * 0.26 : 0;
 
-  // Left sunlit roof slope
   const leftGrad = ctx.createLinearGradient(cx - hw, baseY, cx, baseY - peakH);
   if (isSnow) {
     leftGrad.addColorStop(0, '#cfd8df');
@@ -72,7 +79,6 @@ function drawDetailedRoof(
   ctx.fillStyle = leftGrad;
   ctx.fill();
 
-  // Right shaded roof slope
   const rightGrad = ctx.createLinearGradient(cx, baseY - peakH, cx + hw, baseY);
   if (isSnow) {
     rightGrad.addColorStop(0, '#adb9c4');
@@ -90,7 +96,6 @@ function drawDetailedRoof(
   ctx.fillStyle = rightGrad;
   ctx.fill();
 
-  // Individual curved tile ribs (瓦垄)
   ctx.strokeStyle = isSnow ? 'rgba(90, 110, 128, 0.28)' : 'rgba(10, 14, 18, 0.42)';
   ctx.lineWidth = 0.85;
   for (let i = 1; i <= 5; i++) {
@@ -112,7 +117,6 @@ function drawDetailedRoof(
     ctx.stroke();
   }
 
-  // Swept upturned corner eaves (飞檐翘角) & gilt ridge trim
   ctx.strokeStyle = trimColor;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -122,7 +126,6 @@ function drawDetailedRoof(
   ctx.quadraticCurveTo(cx + hw * 0.52, baseY - peakH * 0.38, cx + hw + 8, baseY - 6);
   ctx.stroke();
 
-  // Center front hip ridge
   ctx.strokeStyle = isSnow ? 'rgba(220, 232, 240, 0.65)' : 'rgba(203, 168, 104, 0.55)';
   ctx.lineWidth = 1.1;
   ctx.beginPath();
@@ -130,7 +133,6 @@ function drawDetailedRoof(
   ctx.lineTo(cx, baseY + hh + 4);
   ctx.stroke();
 
-  // Ridge finials (吻兽 / 宝顶)
   ctx.fillStyle = trimColor;
   if (style === 'xieshan') {
     for (const dx of [-ridgeHalf, ridgeHalf]) {
@@ -142,7 +144,6 @@ function drawDetailedRoof(
     ctx.arc(cx, baseY - peakH - 2.5, 2.6, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    // Gourd spire finial for pavilions
     ctx.beginPath();
     ctx.moveTo(cx, baseY - peakH - 11);
     ctx.lineTo(cx - 2.8, baseY - peakH - 2);
@@ -154,7 +155,6 @@ function drawDetailedRoof(
     ctx.fill();
   }
 
-  // Subtle snow edge highlight
   if (isSnow) {
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
     ctx.lineWidth = 1.6;
@@ -191,7 +191,6 @@ function drawLatticeWindow(
   ctx.lineWidth = 1.1;
   ctx.stroke();
 
-  // Mullion grid
   ctx.lineWidth = 0.75;
   ctx.beginPath();
   ctx.moveTo(x + w * 0.5, y + w * skew * 0.5);
@@ -213,13 +212,11 @@ function drawInkFoliageCluster(
   shadowColor: string,
   snowCap = false
 ): void {
-  // Base shadow underside
   ctx.fillStyle = shadowColor;
   ctx.beginPath();
   ctx.ellipse(cx + 1, cy + 3, rx * 0.96, ry * 0.9, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Multi-layered painterly brush dabs
   const dabs = [
     [-0.45, 0.1, 0.55, 0.65],
     [0.42, 0.08, 0.52, 0.6],
@@ -234,13 +231,12 @@ function drawInkFoliageCluster(
     ctx.fill();
   }
 
-  // Highlight crown
-  ctx.fillStyle = snowCap ? 'rgba(232, 238, 244, 0.88)' : highlightColor;
+  ctx.fillStyle = snowCap ? 'rgba(226, 234, 242, 0.82)' : highlightColor;
   ctx.beginPath();
-  ctx.ellipse(cx - rx * 0.12, cy - ry * 0.32, rx * 0.58, ry * 0.48, -0.12, 0, Math.PI * 2);
+  ctx.ellipse(cx - rx * 0.12, cy - ry * 0.32, rx * 0.56, ry * 0.44, -0.12, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.ellipse(cx + rx * 0.25, cy - ry * 0.2, rx * 0.36, ry * 0.32, 0.14, 0, Math.PI * 2);
+  ctx.ellipse(cx + rx * 0.25, cy - ry * 0.2, rx * 0.34, ry * 0.3, 0.14, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -271,15 +267,10 @@ export function drawStructure(
 
   switch (elementId) {
     case 'academy-hall': {
-      // Grand raised stone foundation plinth with front carved steps
       drawIsoBox(ctx, 0, 4, 78, 39, 10, '#aca392', '#7e776a', '#5f5a50', 'rgba(30,26,22,0.22)');
-      // Stone steps descending front-left
       drawIsoBox(ctx, -12, 20, 20, 10, 4, '#b8afa0', '#847c6e', '#655f54');
-
-      // White-washed timber hall body (粉墙木构)
       drawIsoBox(ctx, 0, -26, 64, 32, 30, '#3a2c24', '#e8dec9', '#d2c5ae', 'rgba(46,38,28,0.25)');
 
-      // Timber dado base skirting
       ctx.fillStyle = '#5c4b3c';
       ctx.beginPath();
       ctx.moveTo(-32, 0); ctx.lineTo(0, 16); ctx.lineTo(0, 20); ctx.lineTo(-32, 4); ctx.closePath();
@@ -289,10 +280,8 @@ export function drawStructure(
       ctx.moveTo(0, 16); ctx.lineTo(32, 0); ctx.lineTo(32, 4); ctx.lineTo(0, 20); ctx.closePath();
       ctx.fill();
 
-      // Glowing lattice windows & double wooden doorway
       drawLatticeWindow(ctx, -24, -14, 13, 14, 0.5, warmGlow);
       drawLatticeWindow(ctx, 11, -7, 13, 14, -0.5, warmGlow * 0.92);
-      // Warm doorway
       ctx.fillStyle = '#4c261e';
       ctx.beginPath();
       ctx.moveTo(-7, -3); ctx.lineTo(5, 3); ctx.lineTo(5, 17); ctx.lineTo(-7, 11); ctx.closePath();
@@ -302,21 +291,14 @@ export function drawStructure(
       ctx.moveTo(-5, -1); ctx.lineTo(3, 3); ctx.lineTo(3, 15); ctx.lineTo(-5, 11); ctx.closePath();
       ctx.fill();
 
-      // Vermilion pillars with carved white stone bases
       ctx.strokeStyle = '#9c362c';
       ctx.lineWidth = 2.8;
       for (const [px, topY, botY] of [[-30, -24, 5], [-10, -14, 15], [10, -14, 15], [30, -24, 5]]) {
-        ctx.beginPath();
-        ctx.moveTo(px, topY);
-        ctx.lineTo(px, botY);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, topY); ctx.lineTo(px, botY); ctx.stroke();
         ctx.fillStyle = '#b9b2a4';
-        ctx.beginPath();
-        ctx.ellipse(px, botY + 1, 3.1, 1.6, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(px, botY + 1, 3.1, 1.6, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Eave miniature hanging red lantern swaying gently
       const sw = Math.sin(time * 2.1) * 1.4;
       ctx.strokeStyle = '#33241c';
       ctx.lineWidth = 0.8;
@@ -324,21 +306,17 @@ export function drawStructure(
       ctx.fillStyle = '#d44c3c';
       ctx.beginPath(); ctx.ellipse(-18 + sw, -14, 2.8, 3.6, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Ornate curved upturned xieshan roof
       drawDetailedRoof(ctx, 0, -28, 92, 46, 32, 'xieshan', weather, '#d4af64');
       break;
     }
 
     case 'scroll-rack': {
-      // Grand 2-story library pagoda (经史藏阁)
       drawIsoBox(ctx, 0, 4, 70, 35, 9, '#9e9788', '#706a5f', '#545047');
-      // Ground floor
       drawIsoBox(ctx, 0, -22, 56, 28, 26, '#382a23', '#be5a4a', '#9c4336', 'rgba(30,20,18,0.24)');
       drawLatticeWindow(ctx, -21, -12, 11, 12, 0.5, warmGlow);
       drawLatticeWindow(ctx, 10, -6, 11, 12, -0.5, warmGlow * 0.9);
       drawDetailedRoof(ctx, 0, -23, 76, 38, 17, 'xieshan', weather, '#cba868');
 
-      // Upper floor balcony balustrade
       drawIsoBox(ctx, 0, -40, 44, 22, 20, '#362720', '#e6d9c1', '#ccc0a8', 'rgba(38,30,22,0.25)');
       ctx.strokeStyle = '#9c362c';
       ctx.lineWidth = 1.4;
@@ -346,7 +324,6 @@ export function drawStructure(
       ctx.moveTo(-24, -27); ctx.lineTo(0, -15); ctx.lineTo(24, -27);
       ctx.stroke();
 
-      // Glowing upper reading chamber windows
       drawLatticeWindow(ctx, -15, -36, 9, 10, 0.5, warmGlow);
       drawLatticeWindow(ctx, 6, -32, 9, 10, -0.5, warmGlow);
 
@@ -355,125 +332,171 @@ export function drawStructure(
     }
 
     case 'stargaze-platform': {
-      // Two-tier white-marble octagonal altar + rotating golden armillary sphere
-      drawIsoBox(ctx, 0, 5, 72, 36, 10, '#c8c5b8', '#99978c', '#747269', 'rgba(60,56,46,0.24)');
-      drawIsoBox(ctx, 0, -6, 52, 26, 9, '#d8d5c8', '#aba89c', '#858278', 'rgba(203,168,104,0.32)');
+      // Authentic stone altar + patinated antique bronze & gilt armillary sphere (古铜鎏金浑天仪)
+      drawIsoBox(ctx, 0, 5, 72, 36, 10, '#bdb9ab', '#928f84', '#6d6b62', 'rgba(54,48,40,0.24)');
+      drawIsoBox(ctx, 0, -6, 52, 26, 9, '#cfcbc0', '#a29e93', '#7d7a70', 'rgba(180,150,92,0.28)');
 
-      // Corner marble balusters
-      ctx.fillStyle = '#e5e2d6';
+      ctx.fillStyle = '#ddd8ca';
       for (const [bx, by] of [[-25, -6], [25, -6], [0, 7], [0, -19]]) {
         ctx.fillRect(bx - 1.5, by - 7, 3, 7);
         ctx.beginPath(); ctx.arc(bx, by - 8, 2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Etched gilt Bagua ring inlaid on platform
+      // Carved stone Taiji inlay
       ctx.save();
       ctx.translate(0, -6);
       ctx.scale(1, 0.5);
-      ctx.strokeStyle = 'rgba(208, 170, 96, 0.9)';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
-      ctx.rotate(time * 0.15);
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 10, Math.sin(a) * 10);
-        ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = 'rgba(156, 126, 72, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Levitating golden armillary sphere (浑天仪)
-      const hoverY = -39 + Math.sin(time * 2.0) * 3.5;
+      // Bronze dragon-pillar pedestal for armillary sphere (grounded, not floating sci-fi)
+      ctx.strokeStyle = '#5c4b34';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -8); ctx.lineTo(-4, -24);
+      ctx.moveTo(7, -8); ctx.lineTo(4, -24);
+      ctx.stroke();
+
+      // Antique bronze armillary rings with restrained gilt highlight
       ctx.save();
-      ctx.translate(0, hoverY);
+      ctx.translate(0, -34);
 
-      const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-      halo.addColorStop(0, 'rgba(248, 224, 158, 0.42)');
-      halo.addColorStop(1, 'rgba(248, 224, 158, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+      const subtleHalo = ctx.createRadialGradient(0, 0, 2, 0, 0, 22);
+      subtleHalo.addColorStop(0, isNightLike ? 'rgba(220, 184, 108, 0.24)' : 'rgba(196, 162, 92, 0.14)');
+      subtleHalo.addColorStop(1, 'rgba(196, 162, 92, 0)');
+      ctx.fillStyle = subtleHalo;
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
 
-      ctx.strokeStyle = '#d9ae5e';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+      // Outer patina-bronze meridian ring
+      ctx.strokeStyle = '#6f5c3e';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.stroke();
 
-      ctx.rotate(time * 0.72);
-      ctx.strokeStyle = '#f5da94';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.ellipse(0, 0, 17, 6, 0.35, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, 0, 17, 6, -0.85, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#fff0be';
-      ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c29a52';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, 13.5, -Math.PI * 0.85, Math.PI * 0.1); ctx.stroke();
+
+      // Gently rotating inner ecliptic rings
+      ctx.rotate(time * 0.48);
+      ctx.strokeStyle = '#8b6f42';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 5.2, 0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#bfa060';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 5.2, -0.82, 0, Math.PI * 2); ctx.stroke();
+
+      // Central bronze earth sphere
+      ctx.fillStyle = '#a88446';
+      ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
       break;
     }
 
     case 'lotus-pond': {
-      const hasN = pondSet?.has(`${tileX},${tileY - 1}`) ?? false;
-      const hasS = pondSet?.has(`${tileX},${tileY + 1}`) ?? false;
-      const hasW = pondSet?.has(`${tileX - 1},${tileY}`) ?? false;
-      const hasE = pondSet?.has(`${tileX + 1},${tileY}`) ?? false;
+      // Seamless organic merging for adjacent pond tiles!
+      const hasNW = pondSet?.has(`${tileX},${tileY - 1}`) ?? false;
+      const hasSE = pondSet?.has(`${tileX},${tileY + 1}`) ?? false;
+      const hasSW = pondSet?.has(`${tileX - 1},${tileY}`) ?? false;
+      const hasNE = pondSet?.has(`${tileX + 1},${tileY}`) ?? false;
 
-      // Natural ink-stone outer coping rim
-      drawDiamond(ctx, 0, 0, TILE_W * 1.01, TILE_H * 1.01);
-      ctx.fillStyle = weather === 'snow' ? '#9aa5ad' : '#676d68';
-      ctx.fill();
+      const hw = TILE_W * 0.5;
+      const hh = TILE_H * 0.5;
 
-      // Seamless celadon-jade water surface
-      const wScaleX = hasW && hasE ? 1.04 : 0.9;
-      const wScaleY = hasN && hasS ? 1.04 : 0.9;
-      drawDiamond(ctx, 0, 2, TILE_W * wScaleX, TILE_H * wScaleY);
-      const wg = ctx.createRadialGradient(-8, -2, 4, 0, 3, 46);
+      // Expand water polygon across shared edges so tiles fuse into one continuous pond
+      const waterExpand = 1.07;
+      const eTop = hasNW || hasNE ? -hh * waterExpand : -hh * 0.88;
+      const eBot = hasSW || hasSE ? hh * waterExpand : hh * 0.88;
+      const eLeft = hasNW || hasSW ? -hw * waterExpand : -hw * 0.88;
+      const eRight = hasNE || hasSE ? hw * waterExpand : hw * 0.88;
+
+      // Draw outer stone bank edge ONLY on non-shared borders
+      const bankColor = weather === 'snow' ? '#8c97a2' : '#5e645c';
+      ctx.strokeStyle = bankColor;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      if (!hasNW) {
+        ctx.beginPath(); ctx.moveTo(-hw * 0.94, 0); ctx.lineTo(0, -hh * 0.94); ctx.stroke();
+      }
+      if (!hasNE) {
+        ctx.beginPath(); ctx.moveTo(0, -hh * 0.94); ctx.lineTo(hw * 0.94, 0); ctx.stroke();
+      }
+      if (!hasSW) {
+        ctx.beginPath(); ctx.moveTo(-hw * 0.94, 0); ctx.lineTo(0, hh * 0.94); ctx.stroke();
+      }
+      if (!hasSE) {
+        ctx.beginPath(); ctx.moveTo(0, hh * 0.94); ctx.lineTo(hw * 0.94, 0); ctx.stroke();
+      }
+
+      // Unified celadon-jade pond water
+      ctx.beginPath();
+      ctx.moveTo(0, eTop);
+      ctx.lineTo(eRight, 0);
+      ctx.lineTo(0, eBot);
+      ctx.lineTo(eLeft, 0);
+      ctx.closePath();
+      const wg = ctx.createRadialGradient(-6, -2, 6, 0, 2, 54);
       if (weather === 'snow') {
-        wg.addColorStop(0, '#5a7f8c');
-        wg.addColorStop(1, '#264250');
+        wg.addColorStop(0, '#5a7d8c');
+        wg.addColorStop(1, '#2a4552');
       } else if (weather === 'rain') {
-        wg.addColorStop(0, '#3a6f75');
-        wg.addColorStop(1, '#17363d');
+        wg.addColorStop(0, '#3a6e75');
+        wg.addColorStop(1, '#18373e');
       } else {
-        wg.addColorStop(0, '#5ea19c');
-        wg.addColorStop(0.65, '#337476');
-        wg.addColorStop(1, '#1f4f54');
+        wg.addColorStop(0, '#5da09a');
+        wg.addColorStop(0.65, '#347474');
+        wg.addColorStop(1, '#225254');
       }
       ctx.fillStyle = wg;
       ctx.fill();
 
-      // Animated expanding concentric ripples
+      // Natural shoreline mossy pebbles only on outer edges
+      if (!hasNW) {
+        ctx.fillStyle = '#4e5950';
+        ctx.beginPath(); ctx.ellipse(-18, -11, 5.5, 3, -0.35, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!hasSE) {
+        ctx.fillStyle = '#4a534c';
+        ctx.beginPath(); ctx.ellipse(18, 12, 6, 3.2, -0.3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Animated water ripple rings
       for (let i = 0; i < 2; i++) {
-        const rp = (time * 0.45 + i * 0.5) % 1;
+        const rp = (time * 0.42 + i * 0.5 + (tileX + tileY) * 0.2) % 1;
         ctx.save();
         ctx.scale(1, 0.5);
         ctx.beginPath();
         ctx.arc(i === 0 ? -9 : 11, i === 0 ? 4 : -4, 3 + rp * 18, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(220, 245, 240, ${(1 - rp) * 0.46})`;
+        ctx.strokeStyle = `rgba(220, 245, 240, ${(1 - rp) * 0.42})`;
         ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.restore();
       }
 
-      // Two undulating vermilion-gold koi fish
-      for (let k = 0; k < 2; k++) {
-        const ang = time * (k === 0 ? 0.85 : -0.62) + k * 2.2;
-        const kx = Math.cos(ang) * (k === 0 ? 15 : 11);
-        const ky = Math.sin(ang) * (k === 0 ? 7 : 5) + 2;
-        ctx.save();
-        ctx.translate(kx, ky);
-        ctx.rotate(ang + Math.PI * 0.5 * (k === 0 ? 1 : -1));
-        ctx.fillStyle = k === 0 ? '#d95442' : '#e69b4a';
-        ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 2.0, 0, 0, Math.PI * 2); ctx.fill();
-        const wag = Math.sin(time * 9 + k * 3) * 1.8;
-        ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(-8.5, wag - 1.8); ctx.lineTo(-8.5, wag + 1.8); ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      // Two swimming koi per alternate tile to keep density serene
+      if ((tileX + tileY) % 2 === 0) {
+        for (let k = 0; k < 2; k++) {
+          const ang = time * (k === 0 ? 0.78 : -0.58) + k * 2.4;
+          const kx = Math.cos(ang) * (k === 0 ? 14 : 10);
+          const ky = Math.sin(ang) * (k === 0 ? 6.5 : 4.5) + 1;
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.rotate(ang + Math.PI * 0.5 * (k === 0 ? 1 : -1));
+          ctx.fillStyle = k === 0 ? '#d95442' : '#e69b4a';
+          ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 2.0, 0, 0, Math.PI * 2); ctx.fill();
+          const wag = Math.sin(time * 9 + k * 3) * 1.8;
+          ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(-8.5, wag - 1.8); ctx.lineTo(-8.5, wag + 1.8); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
-      // Layered lotus leaves & ivory-pink blossoms
+      // Lotus pads & blossoms
       const pads = [
-        { x: -15, y: -3, r: 8.5, bloom: true },
-        { x: 14, y: 4, r: 7.5, bloom: false },
-        { x: 6, y: -9, r: 6.5, bloom: true },
-        { x: -5, y: 9, r: 6.0, bloom: false },
+        { x: -14, y: -3, r: 8.2, bloom: (tileX + tileY) % 2 === 0 },
+        { x: 13, y: 4, r: 7.4, bloom: false },
+        { x: 5, y: -8, r: 6.4, bloom: (tileX + tileY) % 2 === 1 },
       ];
       for (const p of pads) {
         ctx.fillStyle = '#406c55';
@@ -501,28 +524,28 @@ export function drawStructure(
     }
 
     case 'bamboo-grove': {
-      // Mossy rock base
-      drawInkFoliageCluster(ctx, 0, 3, 22, 9, '#4c6551', '#658168', '#2d3f32', weather === 'snow');
+      // Natural deep evergreen ink bamboo leaves — delicate thin frost rim in snow (never white stickers)
+      const isSnow = weather === 'snow';
+      drawInkFoliageCluster(ctx, 0, 3, 22, 9, '#445d4a', '#5d7a60', '#2b3b2f', isSnow);
       const stalks = [
-        { x: -18, h: 56, d: 0.2, c: '#486b4a' },
-        { x: -11, h: 68, d: 1.0, c: '#5a8256' },
-        { x: -3, h: 60, d: 1.9, c: '#3f6043' },
-        { x: 4, h: 74, d: 0.7, c: '#658f5f' },
-        { x: 12, h: 64, d: 2.3, c: '#4e744e' },
-        { x: 19, h: 52, d: 1.5, c: '#5f875a' },
-        { x: -6, h: 48, d: 2.8, c: '#709866' },
+        { x: -18, h: 56, d: 0.2, c: '#3f6244' },
+        { x: -11, h: 68, d: 1.0, c: '#4d734e' },
+        { x: -3, h: 60, d: 1.9, c: '#35543a' },
+        { x: 4, h: 74, d: 0.7, c: '#547d54' },
+        { x: 12, h: 64, d: 2.3, c: '#436947' },
+        { x: 19, h: 52, d: 1.5, c: '#4f7650' },
+        { x: -6, h: 48, d: 2.8, c: '#5c865b' },
       ];
       for (const s of stalks) {
-        const sway = Math.sin(time * 1.45 + s.d) * 3.8;
-        ctx.strokeStyle = s.c;
+        const sway = Math.sin(time * 1.45 + s.d) * 3.6;
+        ctx.strokeStyle = isSnow ? '#496857' : s.c;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
         ctx.moveTo(s.x, 4);
         ctx.quadraticCurveTo(s.x + sway * 0.45, -s.h * 0.5, s.x + sway, -s.h);
         ctx.stroke();
 
-        // Bamboo culm nodes
-        ctx.strokeStyle = 'rgba(220, 232, 200, 0.42)';
+        ctx.strokeStyle = 'rgba(218, 228, 204, 0.36)';
         ctx.lineWidth = 1;
         for (let n = 1; n <= 4; n++) {
           const t = n / 5;
@@ -531,25 +554,32 @@ export function drawStructure(
           ctx.beginPath(); ctx.moveTo(nx - 2.2, ny); ctx.lineTo(nx + 2.2, ny); ctx.stroke();
         }
 
-        // Calligraphic sharp-tipped bamboo leaf sprays
-        ctx.fillStyle = weather === 'snow' ? '#cad6d2' : s.c;
+        // Rich green calligraphic bamboo blades + razor-thin snow highlight only on upper edge
         for (let k = 0; k < 4; k++) {
           const ly = -s.h + k * 10 + 3;
           const lx = s.x + sway * (1 - k * 0.14);
           const dir = (k + Math.round(s.d * 2)) % 2 === 0 ? 1 : -1;
+          ctx.fillStyle = isSnow ? '#36544a' : s.c;
           ctx.beginPath();
           ctx.ellipse(lx + dir * 7.5, ly, 8.8, 2.2, dir * -0.32, 0, Math.PI * 2);
           ctx.fill();
           ctx.beginPath();
           ctx.ellipse(lx + dir * 5.2, ly + 3.2, 6.2, 1.8, dir * 0.25, 0, Math.PI * 2);
           ctx.fill();
+          if (isSnow && k < 2) {
+            ctx.strokeStyle = 'rgba(232, 240, 248, 0.65)';
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(lx + dir * 2, ly - 1.4);
+            ctx.lineTo(lx + dir * 13, ly - 2.4);
+            ctx.stroke();
+          }
         }
       }
       break;
     }
 
     case 'old-pine': {
-      // Exposed gnarled roots & calligraphic S-curve trunk
       ctx.strokeStyle = '#3f3126';
       ctx.lineWidth = 7.5;
       ctx.lineCap = 'round';
@@ -560,14 +590,12 @@ export function drawStructure(
       ctx.bezierCurveTo(-16, -16, 16, -28, -4, -52);
       ctx.stroke();
 
-      // Trunk bark highlight
       ctx.strokeStyle = '#665242';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.bezierCurveTo(-14, -16, 14, -28, -5, -50);
       ctx.stroke();
 
-      // Sweeping horizontal boughs
       ctx.strokeStyle = '#3c2e24';
       ctx.lineWidth = 4.2;
       ctx.beginPath();
@@ -576,7 +604,6 @@ export function drawStructure(
       ctx.moveTo(-1, -48); ctx.lineTo(14, -56);
       ctx.stroke();
 
-      // Mineral-green ink cloud pine needle tiers (青绿松针云团)
       const isSnow = weather === 'snow';
       drawInkFoliageCluster(ctx, -26, -42, 18, 9, '#3e6350', '#5b8a6b', '#223a2e', isSnow);
       drawInkFoliageCluster(ctx, 25, -36, 17, 8.5, '#3b5e4c', '#568566', '#1f362a', isSnow);
@@ -586,7 +613,6 @@ export function drawStructure(
     }
 
     case 'plum-tree': {
-      // Calligraphic ink crooked trunk
       ctx.strokeStyle = '#2e2220';
       ctx.lineWidth = 5.4;
       ctx.lineCap = 'round';
@@ -603,7 +629,6 @@ export function drawStructure(
       ctx.quadraticCurveTo(4, -54, 10, -60);
       ctx.stroke();
 
-      // Cinnabar & blush-pink plum blossom clusters
       const blooms = [
         [-24, -43, 6], [-15, -37, 5.5], [-4, -44, 6.2], [6, -56, 5.8],
         [12, -60, 5.2], [18, -46, 6.4], [27, -48, 5.4], [10, -34, 5],
@@ -618,7 +643,6 @@ export function drawStructure(
         ctx.beginPath(); ctx.arc(bx - 1.8, by - 1.5, r * 0.34, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Gently drifting falling petals
       for (let i = 0; i < 3; i++) {
         const fall = (time * (14 + i * 3) + i * 16) % 44;
         const px = -12 + i * 14 + Math.sin(time * 1.9 + i * 2) * 9;
@@ -631,13 +655,11 @@ export function drawStructure(
 
     case 'stele-pavilion': {
       drawIsoBox(ctx, 0, 4, 62, 31, 8, '#a49f92', '#787368', '#58554c');
-      // Four vermilion columns with subtle cross-bracing
       ctx.strokeStyle = '#99342b';
       ctx.lineWidth = 3;
       for (const [px, py] of [[-21, -2], [21, -2], [-10, 10], [10, 10]]) {
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 29); ctx.stroke();
       }
-      // Carved stone stele inside with gilt script lines
       drawIsoBox(ctx, 0, -14, 16, 8, 20, '#bcbeb6', '#92968d', '#6e726b');
       ctx.strokeStyle = 'rgba(220, 188, 118, 0.55)';
       ctx.lineWidth = 0.85;
@@ -649,9 +671,7 @@ export function drawStructure(
     }
 
     case 'alchemy-furnace': {
-      // Lotus stone base
       drawIsoBox(ctx, 0, 3, 38, 19, 6, '#9c9689', '#706b61', '#535048');
-      // Bronze tripod legs
       ctx.strokeStyle = '#6c5132';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -659,24 +679,17 @@ export function drawStructure(
       ctx.moveTo(9, -1); ctx.lineTo(7, -14);
       ctx.moveTo(0, 2); ctx.lineTo(0, -14);
       ctx.stroke();
-      // Patina bronze ding body & twin ears
       ctx.fillStyle = '#5a6e60';
       ctx.beginPath(); ctx.ellipse(0, -17, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#8b7346';
       ctx.beginPath(); ctx.ellipse(0, -21, 10.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#cba868';
       ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(-11, -22, 3, Math.PI * 0.5, Math.PI * 1.8);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(11, -22, 3, Math.PI * 1.2, Math.PI * 0.5);
-      ctx.stroke();
-      // Warm amber ember
+      ctx.beginPath(); ctx.arc(-11, -22, 3, Math.PI * 0.5, Math.PI * 1.8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(11, -22, 3, Math.PI * 1.2, Math.PI * 0.5); ctx.stroke();
       ctx.fillStyle = 'rgba(248, 136, 62, 0.92)';
       ctx.beginPath(); ctx.arc(0, -21, 2.8, 0, Math.PI * 2); ctx.fill();
 
-      // Calligraphic curling incense smoke ribbons
       for (let i = 0; i < 4; i++) {
         const sp = (time * 0.38 + i * 0.25) % 1;
         const sx = Math.sin(sp * Math.PI * 2.8 + i * 1.1) * 9 * sp;
@@ -688,7 +701,6 @@ export function drawStructure(
     }
 
     case 'palace-lantern': {
-      // Warm radial glow pool
       const glowA = isNightLike ? 0.42 : 0.22;
       const glow = ctx.createRadialGradient(0, -2, 3, 0, -2, 58);
       glow.addColorStop(0, `rgba(255, 186, 92, ${glowA})`);
@@ -701,7 +713,6 @@ export function drawStructure(
       ctx.fillStyle = '#4e3b30';
       ctx.fillRect(-3.2, -28, 6.4, 30);
 
-      // Glowing red-gold hexagonal lantern
       ctx.save();
       ctx.fillStyle = '#ffd17a';
       ctx.shadowColor = '#f48c36';
@@ -714,7 +725,6 @@ export function drawStructure(
       roundRect(ctx, -7, -40, 14, 15, 3);
       ctx.stroke();
 
-      // Swaying crimson tassel
       const tsw = Math.sin(time * 2.4) * 2.2;
       ctx.strokeStyle = '#c83c32';
       ctx.lineWidth = 1.6;
@@ -729,7 +739,6 @@ export function drawStructure(
       drawIsoBox(ctx, 22, -2, 14, 7, 8, '#bcbeb6', '#8d9088', '#686b64');
       drawIsoBox(ctx, 0, -6, 38, 19, 11, '#c8cabf', '#92958d', '#6e716a');
 
-      // Lacquered 7-string guqin
       ctx.strokeStyle = '#422316';
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -738,13 +747,11 @@ export function drawStructure(
       ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(-12, -9); ctx.lineTo(9, -4); ctx.stroke();
 
-      // Miniature celadon teapot & cup
       ctx.fillStyle = '#6da6a0';
       ctx.beginPath(); ctx.arc(10, -10, 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#dcebe8';
       ctx.beginPath(); ctx.arc(4, -12, 1.8, 0, Math.PI * 2); ctx.fill();
 
-      // Faint floating musical ink wave rings
       const mp = (time * 0.48) % 1;
       ctx.strokeStyle = `rgba(116, 178, 174, ${(1 - mp) * 0.42})`;
       ctx.lineWidth = 1.2;
@@ -754,7 +761,6 @@ export function drawStructure(
 
     case 'crane-spirit': {
       const bob = Math.sin(time * 2.1) * 1.8;
-      // Slender dark legs
       ctx.strokeStyle = '#25292e';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -762,13 +768,11 @@ export function drawStructure(
       ctx.moveTo(4, 2); ctx.lineTo(2, -11);
       ctx.stroke();
 
-      // White body + black primary tail plumage
       ctx.fillStyle = '#f6f1e6';
       ctx.beginPath(); ctx.ellipse(0, -16 + bob, 11, 6.2, -0.14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#23282e';
       ctx.beginPath(); ctx.ellipse(-10, -14 + bob, 4.5, 2.8, 0.25, 0, Math.PI * 2); ctx.fill();
 
-      // Graceful curved neck
       ctx.strokeStyle = '#f6f1e6';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -776,7 +780,6 @@ export function drawStructure(
       ctx.quadraticCurveTo(13, -27 + bob, 7, -33 + bob);
       ctx.stroke();
 
-      // Cinnabar crown & gilt beak
       ctx.fillStyle = '#c84038';
       ctx.beginPath(); ctx.arc(7, -34 + bob, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#c9a154';
@@ -794,6 +797,43 @@ export function drawStructure(
   ctx.restore();
 }
 
+// Cached real 2.5D miniature thumbnails for the Build Mode palette dock
+const thumbCache = new Map<string, string>();
+
+export function renderElementThumbnailDataUrl(elementId: string): string {
+  const cached = thumbCache.get(elementId);
+  if (cached) return cached;
+  if (typeof document === 'undefined') return '';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 96;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  const yOffset =
+    elementId === 'lotus-pond'
+      ? 50
+      : elementId === 'scroll-rack' || elementId === 'old-pine' || elementId === 'bamboo-grove'
+        ? 78
+        : elementId === 'academy-hall' || elementId === 'stargaze-platform' || elementId === 'stele-pavilion'
+          ? 72
+          : elementId === 'plum-tree'
+            ? 74
+            : 66;
+  const scale =
+    elementId === 'academy-hall' || elementId === 'scroll-rack'
+      ? 0.86
+      : elementId === 'lotus-pond'
+        ? 0.9
+        : 0.98;
+
+  drawStructure(ctx, elementId, 48, yOffset, scale, 1.2, 'mist', 1, new Set(), 0, 0);
+  const url = canvas.toDataURL('image/png');
+  thumbCache.set(elementId, url);
+  return url;
+}
+
 function drawNameSlip(
   ctx: CanvasRenderingContext2D,
   label: string,
@@ -802,24 +842,27 @@ function drawNameSlip(
   isSage: boolean,
   isHovered: boolean
 ): void {
-  ctx.font = `400 13.5px "STKaiti", "华文楷体", "KaiTi", "楷体", "Noto Serif SC", serif`;
-  const tw = ctx.measureText(label).width + 20;
-  roundRect(ctx, -tw * 0.5, y - 10, tw, 20, 2);
-  ctx.fillStyle = isHovered ? 'rgba(212, 178, 110, 0.96)' : 'rgba(20, 17, 14, 0.88)';
+  const fontSize = isHovered ? 13 : 12;
+  ctx.font = `400 ${fontSize}px "STKaiti", "华文楷体", "KaiTi", "楷体", "Noto Serif SC", serif`;
+  const padX = isHovered ? 18 : 13;
+  const tw = ctx.measureText(label).width + padX;
+  const th = isHovered ? 21 : 18;
+  roundRect(ctx, -tw * 0.5, y - th * 0.5, tw, th, 2);
+  ctx.fillStyle = isHovered ? 'rgba(214, 180, 112, 0.96)' : 'rgba(18, 16, 14, 0.72)';
   ctx.fill();
-  ctx.strokeStyle = isHovered ? '#faf0d4' : accentColor;
-  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = isHovered ? '#faf0d4' : 'rgba(203, 168, 104, 0.52)';
+  ctx.lineWidth = isHovered ? 1.2 : 0.85;
   ctx.stroke();
 
   if (isSage && !isHovered) {
-    ctx.fillStyle = '#c43e36';
-    ctx.fillRect(-tw * 0.5 + 3, y - 5.5, 2.4, 11);
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(-tw * 0.5 + 2.5, y - 4.5, 2, 9);
   }
 
-  ctx.fillStyle = isHovered ? '#16120e' : '#f6eedc';
+  ctx.fillStyle = isHovered ? '#16120e' : 'rgba(246, 238, 220, 0.95)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, isSage && !isHovered ? 1.5 : 0, y + 0.6);
+  ctx.fillText(label, isSage && !isHovered ? 1.2 : 0, y + 0.5);
 }
 
 /**
@@ -841,20 +884,18 @@ export function drawIllustratedSage(
   ctx.translate(cx, cy);
   ctx.scale(zoom, zoom);
 
-  // Subtle aura ring beneath sage
-  drawGroundShadow(ctx, isHovered ? 24 : 20, 10, 0, 3, 0.28);
+  drawGroundShadow(ctx, isHovered ? 25 : 20, 10, 0, 3, 0.28);
   ctx.save();
   ctx.translate(0, 3);
   ctx.scale(1, 0.5);
   ctx.beginPath();
-  ctx.arc(0, 0, isHovered ? 23 : 19, 0, Math.PI * 2);
+  ctx.arc(0, 0, isHovered ? 24 : 19, 0, Math.PI * 2);
   ctx.strokeStyle = accent;
-  ctx.globalAlpha = isHovered ? 0.92 : 0.45;
-  ctx.lineWidth = isHovered ? 2.2 : 1.3;
+  ctx.globalAlpha = isHovered ? 0.95 : 0.4;
+  ctx.lineWidth = isHovered ? 2.4 : 1.2;
   ctx.stroke();
   ctx.restore();
 
-  // Distinct robe color & silhouette accessories per sage
   const palette: Record<string, { robe: string; inner: string; trim: string; hat: string }> = {
     laozi: { robe: '#d8dcd6', inner: '#eef0ea', trim: '#cba868', hat: '#2c3135' },
     zhuangzi: { robe: '#5b8274', inner: '#cfe0d4', trim: '#cba868', hat: '#2b3834' },
@@ -865,7 +906,6 @@ export function drawIllustratedSage(
   };
   const pal = palette[sage.id] ?? palette.laozi;
 
-  // Flowing wide-sleeved Song-painting robe (宽袍广袖)
   ctx.fillStyle = pal.robe;
   ctx.beginPath();
   ctx.moveTo(-11, 2 + bob * 0.3);
@@ -880,7 +920,6 @@ export function drawIllustratedSage(
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
-  // Crossed collar & waist sash
   ctx.strokeStyle = pal.inner;
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -891,19 +930,15 @@ export function drawIllustratedSage(
   ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(-9, -11 + bob); ctx.lineTo(9, -11 + bob); ctx.stroke();
 
-  // Head
   ctx.fillStyle = '#efd9ba';
   ctx.beginPath(); ctx.arc(0, -30 + bob, 5.6, 0, Math.PI * 2); ctx.fill();
 
-  // Unique iconography per sage
   if (sage.id === 'laozi') {
-    // Daoist topknot + long white beard + whisk (拂尘)
     ctx.fillStyle = pal.hat;
     ctx.beginPath(); ctx.arc(0, -36 + bob, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#f5f2ea';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, -26 + bob); ctx.quadraticCurveTo(1, -18 + bob, 0, -13 + bob); ctx.stroke();
-    // Whisk
     ctx.strokeStyle = '#735032';
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(10, -16 + bob); ctx.lineTo(14, -26 + bob); ctx.stroke();
@@ -911,7 +946,6 @@ export function drawIllustratedSage(
     ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.moveTo(14, -26 + bob); ctx.lineTo(18, -32 + bob); ctx.stroke();
   } else if (sage.id === 'zhuangzi') {
-    // Relaxed scholar bun + 2 fluttering butterflies (化蝶)
     ctx.fillStyle = pal.hat;
     ctx.beginPath(); ctx.arc(0, -36 + bob, 3, 0, Math.PI * 2); ctx.fill();
     for (let b = 0; b < 2; b++) {
@@ -924,7 +958,6 @@ export function drawIllustratedSage(
       ctx.beginPath(); ctx.ellipse(bx + 2, by, 3.4 * flap + 0.8, 2.2, 0.3, 0, Math.PI * 2); ctx.fill();
     }
   } else if (sage.id === 'huineng') {
-    // Serene bald monk head + diagonal saffron kasaya drape + jade halo hint
     ctx.strokeStyle = '#8b3e24';
     ctx.lineWidth = 3.2;
     ctx.beginPath(); ctx.moveTo(-7, -23 + bob); ctx.lineTo(8, -11 + bob); ctx.stroke();
@@ -932,7 +965,6 @@ export function drawIllustratedSage(
     ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(0, -30 + bob, 9.5, 0, Math.PI * 2); ctx.stroke();
   } else if (sage.id === 'xuanzang') {
-    // Pilgrim halo + tall golden khakkhara staff (锡杖)
     ctx.strokeStyle = 'rgba(232, 184, 96, 0.58)';
     ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.arc(0, -30 + bob, 10, 0, Math.PI * 2); ctx.stroke();
@@ -943,14 +975,12 @@ export function drawIllustratedSage(
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(13, -41 + bob, 3.6, 0, Math.PI * 2); ctx.stroke();
   } else if (sage.id === 'confucius') {
-    // Dignified Ruist ceremonial cap (儒冠) + clasped greeting hands
     ctx.fillStyle = pal.hat;
     ctx.fillRect(-5, -38 + bob, 10, 4);
     ctx.fillRect(-3.5, -42 + bob, 7, 5);
     ctx.fillStyle = '#ede2cb';
     ctx.beginPath(); ctx.ellipse(0, -16 + bob, 4.2, 2.5, 0, 0, Math.PI * 2); ctx.fill();
   } else if (sage.id === 'wangyangming') {
-    // Ming square scholar cap (方巾) + held glowing scroll
     ctx.fillStyle = pal.hat;
     ctx.fillRect(-6, -39 + bob, 12, 6);
     ctx.fillStyle = '#f6e8be';
@@ -960,7 +990,9 @@ export function drawIllustratedSage(
     ctx.strokeRect(8, -22 + bob, 6, 11);
   }
 
-  drawNameSlip(ctx, `${sage.name} · ${sage.symbol}`, -54 + bob, accent, true, isHovered);
+  const shortName = SHORT_SAGE_LABEL[sage.id] ?? sage.name;
+  const label = isHovered ? `${sage.name} · ${sage.symbol} · 问道` : shortName;
+  drawNameSlip(ctx, label, -51 + bob, accent, true, isHovered);
   ctx.restore();
 }
 
@@ -979,7 +1011,6 @@ export function drawTraveler(
 
   drawGroundShadow(ctx, 18, 9, 0, 3, 0.28);
 
-  // Flowing ivory-celadon scholar robe
   ctx.fillStyle = '#e8dfd0';
   ctx.beginPath();
   ctx.moveTo(-9, 2 + bob * 0.35);
@@ -992,7 +1023,6 @@ export function drawTraveler(
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
-  // Indigo-cyan scarf & gold sash
   ctx.strokeStyle = '#4e8d8b';
   ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.moveTo(-4, -22 + bob); ctx.lineTo(2, -13 + bob); ctx.stroke();
@@ -1005,6 +1035,6 @@ export function drawTraveler(
   ctx.fillStyle = '#2d3740';
   ctx.beginPath(); ctx.arc(0, -34 + bob, 3.2, 0, Math.PI * 2); ctx.fill();
 
-  drawNameSlip(ctx, '行者', -49 + bob, '#cba868', false, false);
+  drawNameSlip(ctx, '行者', -47 + bob, '#cba868', false, false);
   ctx.restore();
 }

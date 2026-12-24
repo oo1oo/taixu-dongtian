@@ -36,6 +36,11 @@ export interface TravelerActor {
   moving: boolean;
 }
 
+export type SceneEntityHit =
+  | { kind: 'portal' }
+  | { kind: 'sage'; sage: Sage; x: number; y: number }
+  | null;
+
 export interface RenderSceneParams {
   ctx: CanvasRenderingContext2D;
   width: number;
@@ -108,7 +113,6 @@ export function screenToIso(
   const hw = TILE_W * 0.5 * zoom;
   const hh = TILE_H * 0.5 * zoom;
 
-  // Test upper terrace plane (lifted by UPPER_TERRACE_ELEV)
   const dxU = sx - originX;
   const dyU = sy - originY + UPPER_TERRACE_ELEV * zoom;
   const gxU = (dxU / hw + dyU / hh) * 0.5;
@@ -122,13 +126,59 @@ export function screenToIso(
     return { gx: gxU, gy: gyU };
   }
 
-  // Test lower main garden plane
   const dx = sx - originX;
   const dy = sy - originY;
   return {
     gx: (dx / hw + dy / hh) * 0.5,
     gy: (dy / hh - dx / hw) * 0.5,
   };
+}
+
+/**
+ * Exact screen-space hit-testing for upright entities (sages + nameplates, Moon-Gate portal).
+ * Checked front-to-back in depth order so hovering/clicking a figure never hits the ground tile behind it.
+ */
+export function hitTestSceneEntities(
+  sx: number,
+  sy: number,
+  originX: number,
+  originY: number,
+  zoom: number,
+  sages: SageActor[],
+  showSages: boolean,
+  buildMode: boolean
+): SceneEntityHit {
+  if (buildMode) return null;
+
+  // 1. Check sages front-to-back (higher x+y is closer to camera)
+  if (showSages) {
+    const ordered = [...sages].sort((a, b) => b.x + b.y - (a.x + a.y));
+    for (const actor of ordered) {
+      const pos = isoToScreen(actor.x, actor.y, originX, originY, zoom);
+      const halfW = 28 * zoom;
+      const topY = pos.sy - 66 * zoom;
+      const botY = pos.sy + 10 * zoom;
+      if (sx >= pos.sx - halfW && sx <= pos.sx + halfW && sy >= topY && sy <= botY) {
+        return { kind: 'sage', sage: actor.sage, x: actor.x, y: actor.y };
+      }
+    }
+  }
+
+  // 2. Check Moon-Gate Time Portal ellipse + plaque tablet
+  const p0 = isoToScreen(-0.5, PORTAL_TILE.y - 0.5, originX, originY, zoom, 0);
+  const p1 = isoToScreen(-0.5, PORTAL_TILE.y + 0.5, originX, originY, zoom, 0);
+  const mx = (p0.sx + p1.sx) * 0.5;
+  const my = (p0.sy + p1.sy) * 0.5 - 27 * zoom;
+  if (
+    sx >= mx - 46 * zoom &&
+    sx <= mx + 46 * zoom &&
+    sy >= my - 62 * zoom &&
+    sy <= my + 30 * zoom
+  ) {
+    return { kind: 'portal' };
+  }
+
+  return null;
 }
 
 export function getDefaultOrigin(
@@ -142,16 +192,14 @@ export function getDefaultOrigin(
   const gridOffsetCenterX = (COURTYARD_GRID_ROWS - COURTYARD_GRID_COLS) * (TILE_W * 0.25) * zoom;
   return {
     originX: width * 0.5 + gridOffsetCenterX + panX,
-    originY: height * 0.5 - gridSpanH * 0.5 + 22 * zoom + panY,
+    originY: height * 0.5 - gridSpanH * 0.5 + 18 * zoom + panY,
   };
 }
 
 export function buildScenicPathTiles(): Set<string> {
   const s = new Set<string>();
   const coords = [
-    // From Moon-Gate across lower court
     [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3],
-    // Central north-south axis leading up stone stairs to terrace
     [4, 1], [5, 1], [4, 2], [5, 2],
     [4, 4], [4, 5], [4, 6], [4, 7],
     [3, 4], [3, 5],
@@ -163,20 +211,24 @@ export function buildScenicPathTiles(): Set<string> {
   return s;
 }
 
+/**
+ * Spreads the 6 sages across distinct scenic zones with generous spacing
+ * so their silhouettes and compact nameplates never overlap.
+ */
 export function assignSagePositions(sages: Sage[], items: PlacedItem[]): SageActor[] {
   const occupied = new Set(items.map((i) => `${i.x},${i.y}`));
   occupied.add(`${PORTAL_TILE.x},${PORTAL_TILE.y}`);
-  // Keep stone stair landing clear
   occupied.add('4,2');
   occupied.add('5,2');
+  occupied.add('4,4');
 
   const preferred: Record<string, { x: number; y: number }> = {
-    laozi: { x: 6, y: 2 },
-    zhuangzi: { x: 8, y: 4 },
-    huineng: { x: 5, y: 4 },
-    xuanzang: { x: 2, y: 3 },
-    confucius: { x: 3, y: 3 },
-    wangyangming: { x: 3, y: 4 },
+    laozi: { x: 7, y: 2 },        // near 观星道台
+    confucius: { x: 3, y: 2 },    // near 书院草堂 / 经史藏阁
+    xuanzang: { x: 1, y: 4 },     // near 历代时空门 & 梅树
+    wangyangming: { x: 2, y: 6 }, // near 古琴石桌
+    huineng: { x: 6, y: 6 },      // near 荷花禅池
+    zhuangzi: { x: 8, y: 5 },     // near 竹林 & 碑亭
   };
 
   const used = new Set<string>();
@@ -191,7 +243,18 @@ export function assignSagePositions(sages: Sage[], items: PlacedItem[]): SageAct
           const ny = py + dy;
           if (nx < 1 || nx >= COURTYARD_GRID_COLS || ny < 2 || ny >= COURTYARD_GRID_ROWS) continue;
           const k = `${nx},${ny}`;
-          if (!occupied.has(k) && !used.has(k)) return { x: nx, y: ny };
+          if (!occupied.has(k) && !used.has(k)) {
+            // Prefer cells not immediately adjacent to another sage
+            let tooClose = false;
+            for (const uk of used) {
+              const [ux, uy] = uk.split(',').map(Number);
+              if (Math.abs(ux - nx) + Math.abs(uy - ny) <= 1) {
+                tooClose = true;
+                break;
+              }
+            }
+            if (!tooClose || r >= 3) return { x: nx, y: ny };
+          }
         }
       }
     }
@@ -254,7 +317,6 @@ export function drawIsoBox(
   const hw = w * 0.5;
   const hh = h * 0.5;
 
-  // Left face
   ctx.beginPath();
   ctx.moveTo(cx - hw, cy);
   ctx.lineTo(cx, cy + hh);
@@ -269,7 +331,6 @@ export function drawIsoBox(
     ctx.stroke();
   }
 
-  // Right face
   ctx.beginPath();
   ctx.moveTo(cx + hw, cy);
   ctx.lineTo(cx, cy + hh);
@@ -284,7 +345,6 @@ export function drawIsoBox(
     ctx.stroke();
   }
 
-  // Top face
   drawDiamond(ctx, cx, cy, w, h);
   ctx.fillStyle = topColor;
   ctx.fill();

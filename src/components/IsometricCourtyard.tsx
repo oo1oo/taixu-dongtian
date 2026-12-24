@@ -4,11 +4,12 @@ import {
   Compass,
   Download,
   Eraser,
+  Eye,
+  EyeOff,
   Hammer,
   LocateFixed,
   Snowflake,
   Sun,
-  Users,
   Wind,
   ZoomIn,
   ZoomOut,
@@ -27,12 +28,14 @@ import {
   assignSagePositions,
   buildScenicPathTiles,
   getDefaultOrigin,
+  hitTestSceneEntities,
   PORTAL_TILE,
   renderIsometricCourtyard,
   screenToIso,
   type IsoFloatingText,
   type IsoRipple,
 } from '../engine/isometricRenderer';
+import { renderElementThumbnailDataUrl } from '../engine/isoSprites';
 import { exportJsonFile, formatMindDelta, type StateUpdater } from '../engine/storage';
 import type { UserState, WeatherMode } from '../types/world';
 
@@ -40,7 +43,7 @@ interface IsometricCourtyardProps {
   state: UserState;
   updater: StateUpdater;
   initialMode?: 'roam' | 'build';
-  height?: number;
+  height?: number | string;
   onSelectSage?: (sageId: string) => void;
   onEnterPortal?: () => void;
   onToast: (msg: string) => void;
@@ -64,14 +67,20 @@ export function IsometricCourtyard({
   const [showSages, setShowSages] = useState<boolean>(true);
   const [editingPlaque, setEditingPlaque] = useState<boolean>(false);
 
-  const [zoom, setZoom] = useState<number>(0.96);
+  const [zoom, setZoom] = useState<number>(0.92);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 12 });
   const [hoveredInfo, setHoveredInfo] = useState<string | null>(null);
 
-  // Mutable animation refs (smooth 60fps without React re-renders)
-  const sizeRef = useRef({ width: 1000, height });
-  const viewRef = useRef({ zoom: 0.96, panX: 0, panY: 12 });
-  const dragRef = useRef<{ active: boolean; moved: boolean; startX: number; startY: number; basePanX: number; basePanY: number }>({
+  const sizeRef = useRef({ width: 1000, height: 540 });
+  const viewRef = useRef({ zoom: 0.92, panX: 0, panY: 12 });
+  const dragRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    basePanX: number;
+    basePanY: number;
+  }>({
     active: false,
     moved: false,
     startX: 0,
@@ -82,7 +91,7 @@ export function IsometricCourtyard({
   const hoverTileRef = useRef<{ x: number; y: number } | null>(null);
   const hoverPortalRef = useRef<boolean>(false);
   const hoverSageRef = useRef<string | null>(null);
-  const travelerRef = useRef({ x: 3, y: 5, tx: 3, ty: 5, facingLeft: false, moving: false });
+  const travelerRef = useRef({ x: 4, y: 4, tx: 4, ty: 4, facingLeft: false, moving: false });
   const parallaxRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const ripplesRef = useRef<IsoRipple[]>([]);
   const floatsRef = useRef<IsoFloatingText[]>([]);
@@ -106,6 +115,15 @@ export function IsometricCourtyard({
   const sageActorsRef = useRef(sageActors);
   sageActorsRef.current = sageActors;
 
+  // Real 2.5D miniature thumbnails for build-mode dock
+  const thumbnails = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const el of COURTYARD_ELEMENTS) {
+      map[el.id] = renderElementThumbnailDataUrl(el.id);
+    }
+    return map;
+  }, []);
+
   const visibleElements =
     catFilter === 'all'
       ? COURTYARD_ELEMENTS
@@ -124,7 +142,22 @@ export function IsometricCourtyard({
     }
   };
 
-  // ResizeObserver & animation loop
+  // Native wheel listener: only zoom when Ctrl/Meta is held so plain scrolling scrolls the page smoothly with zero console warnings!
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.07 : 0.07;
+        setZoom((z) => Math.max(0.62, Math.min(1.42, Number((z + delta).toFixed(2)))));
+      }
+    };
+    canvas.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', onNativeWheel);
+  }, []);
+
+  // ResizeObserver & 60fps render loop
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -142,9 +175,10 @@ export function IsometricCourtyard({
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Fit comfortably on narrow screens
-      if (w < 680 && viewRef.current.zoom > 0.78) {
-        setZoom(0.68);
+      if (w < 680 && viewRef.current.zoom > 0.72) {
+        setZoom(0.64);
+      } else if (h < 500 && viewRef.current.zoom > 0.85) {
+        setZoom(0.8);
       }
     };
 
@@ -161,7 +195,6 @@ export function IsometricCourtyard({
       lastTs = now;
       const elapsed = (now - startTs) / 1000;
 
-      // Move traveler smoothly toward target
       const tr = travelerRef.current;
       const dx = tr.tx - tr.x;
       const dy = tr.ty - tr.y;
@@ -179,7 +212,6 @@ export function IsometricCourtyard({
         tr.moving = false;
       }
 
-      // Advance ripples & floating texts
       ripplesRef.current = ripplesRef.current
         .map((r) => ({ ...r, age: r.age + dt }))
         .filter((r) => r.age < r.maxAge);
@@ -187,14 +219,13 @@ export function IsometricCourtyard({
         .map((f) => ({ ...f, age: f.age + dt }))
         .filter((f) => f.age < f.maxAge);
 
-      const { width: cw, height: ch } = sizeRef.current;
-      const { zoom: cz, panX, panY } = viewRef.current;
-      const { originX, originY } = getDefaultOrigin(cw, ch, cz, panX, panY);
-
-      // Smooth subtle mouse parallax
       const plx = parallaxRef.current;
       plx.x += (plx.tx - plx.x) * Math.min(1, dt * 4.5);
       plx.y += (plx.ty - plx.y) * Math.min(1, dt * 4.5);
+
+      const { width: cw, height: ch } = sizeRef.current;
+      const { zoom: cz, panX, panY } = viewRef.current;
+      const { originX, originY } = getDefaultOrigin(cw, ch, cz, panX, panY);
 
       renderIsometricCourtyard({
         ctx,
@@ -233,52 +264,56 @@ export function IsometricCourtyard({
     };
   }, [pathTiles]);
 
-  const hitTestTile = (clientX: number, clientY: number) => {
+  const getPointerInfo = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-    if (!canvas) return null;
+    if (!canvas) return { entity: null, tile: null };
     const rect = canvas.getBoundingClientRect();
     const sx = clientX - rect.left;
     const sy = clientY - rect.top;
     const { width: cw, height: ch } = sizeRef.current;
     const { zoom: cz, panX, panY } = viewRef.current;
     const { originX, originY } = getDefaultOrigin(cw, ch, cz, panX, panY);
+
+    const entity = hitTestSceneEntities(
+      sx,
+      sy,
+      originX,
+      originY,
+      cz,
+      sageActorsRef.current,
+      showSagesRef.current,
+      modeRef.current === 'build'
+    );
+
     const { gx, gy } = screenToIso(sx, sy, originX, originY, cz);
     const tx = Math.round(gx);
     const ty = Math.round(gy);
-    if (tx >= 0 && tx < COURTYARD_GRID_COLS && ty >= 0 && ty < COURTYARD_GRID_ROWS) {
-      return { x: tx, y: ty };
-    }
-    // Check moon-gate wall click region
-    if (gx >= -1.2 && gx <= 0.45 && gy >= PORTAL_TILE.y - 0.8 && gy <= PORTAL_TILE.y + 0.8) {
-      return { x: PORTAL_TILE.x, y: PORTAL_TILE.y };
-    }
-    return null;
+    const tile =
+      tx >= 0 && tx < COURTYARD_GRID_COLS && ty >= 0 && ty < COURTYARD_GRID_ROWS
+        ? { x: tx, y: ty }
+        : null;
+
+    return { entity, tile };
   };
 
   const updateHover = (clientX: number, clientY: number) => {
-    const tile = hitTestTile(clientX, clientY);
-    hoverTileRef.current = tile;
-    hoverPortalRef.current = false;
-    hoverSageRef.current = null;
+    const { entity, tile } = getPointerInfo(clientX, clientY);
+    hoverPortalRef.current = entity?.kind === 'portal';
+    hoverSageRef.current = entity?.kind === 'sage' ? entity.sage.id : null;
+    hoverTileRef.current = entity ? null : tile;
+
+    if (entity?.kind === 'portal') {
+      setHoveredInfo('历代时空门 · 点击穿越先秦、盛唐、大宋、大明');
+      return;
+    }
+    if (entity?.kind === 'sage') {
+      setHoveredInfo(`${entity.sage.name}（${entity.sage.schoolLabel}）· 点击焚香问道`);
+      return;
+    }
 
     if (!tile) {
       setHoveredInfo(null);
       return;
-    }
-
-    if (tile.x === PORTAL_TILE.x && tile.y === PORTAL_TILE.y && modeRef.current === 'roam') {
-      hoverPortalRef.current = true;
-      setHoveredInfo('历代时空门 · 点击穿越先秦、盛唐、大宋、大明');
-      return;
-    }
-
-    if (modeRef.current === 'roam' && showSagesRef.current) {
-      const sageHit = sageActorsRef.current.find((a) => a.x === tile.x && a.y === tile.y);
-      if (sageHit) {
-        hoverSageRef.current = sageHit.sage.id;
-        setHoveredInfo(`${sageHit.sage.name}（${sageHit.sage.schoolLabel}）· 点击焚香问道`);
-        return;
-      }
     }
 
     const item = stateRef.current.courtyard.items.find((i) => i.x === tile.x && i.y === tile.y);
@@ -302,105 +337,107 @@ export function IsometricCourtyard({
     }
   };
 
-  const handleTileClick = (tile: { x: number; y: number }) => {
+  const handleSceneClick = (clientX: number, clientY: number) => {
+    const { entity, tile } = getPointerInfo(clientX, clientY);
     const { courtyard, soundEnabled } = stateRef.current;
 
-    if (modeRef.current === 'build') {
-      if (tile.x === PORTAL_TILE.x && tile.y === PORTAL_TILE.y) {
-        onToast('「历代时空门」乃洞天根基，不可覆盖');
+    if (modeRef.current === 'roam') {
+      if (entity?.kind === 'portal') {
+        playTempleBell(soundEnabled);
+        ripplesRef.current.push({ x: PORTAL_TILE.x, y: PORTAL_TILE.y, age: 0, maxAge: 1.0, color: '#f0d394' });
+        onEnterPortal?.();
         return;
       }
-
-      const existing = courtyard.items.find((i) => i.x === tile.x && i.y === tile.y);
-      if (toolRef.current === 'erase') {
-        if (existing) {
-          updater.updateCourtyard({
-            ...courtyard,
-            items: courtyard.items.filter((i) => i.id !== existing.id),
-          });
-          ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.7, color: '#c95c52' });
-          floatsRef.current.push({ x: tile.x, y: tile.y, text: '留白', age: 0, maxAge: 1.1, color: '#ebe3d0' });
-          playGuqinNote(0, soundEnabled, 0.045);
-        }
-        return;
-      }
-
-      if (existing) {
-        const meta = getCourtyardElement(existing.elementId);
-        if (meta) {
-          ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.85, color: meta.color });
-          floatsRef.current.push({ x: tile.x, y: tile.y, text: meta.name, age: 0, maxAge: 1.3, color: meta.color });
-          playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.06);
-        }
-        return;
-      }
-
-      const meta = getCourtyardElement(toolRef.current);
-      if (!meta) return;
-      updater.updateCourtyard({
-        ...courtyard,
-        items: [
-          ...courtyard.items,
-          { id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, elementId: meta.id, x: tile.x, y: tile.y },
-        ],
-      });
-      updater.addStats(meta.resonance);
-      ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.9, color: meta.color });
-      floatsRef.current.push({
-        x: tile.x,
-        y: tile.y,
-        text: `${meta.name} · ${formatMindDelta(meta.resonance)}`,
-        age: 0,
-        maxAge: 1.6,
-        color: '#f2dfb0',
-      });
-      playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.065);
-      return;
-    }
-
-    // Roam mode interactions
-    if (tile.x === PORTAL_TILE.x && tile.y === PORTAL_TILE.y) {
-      playTempleBell(soundEnabled);
-      ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 1.0, color: '#f0d394' });
-      onEnterPortal?.();
-      return;
-    }
-
-    if (showSagesRef.current) {
-      const sageHit = sageActorsRef.current.find((a) => a.x === tile.x && a.y === tile.y);
-      if (sageHit) {
+      if (entity?.kind === 'sage') {
         playGuqinNote(4, soundEnabled, 0.07);
-        ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.9, color: sageHit.sage.color });
-        onSelectSage?.(sageHit.sage.id);
+        ripplesRef.current.push({ x: entity.x, y: entity.y, age: 0, maxAge: 0.9, color: entity.sage.color });
+        onSelectSage?.(entity.sage.id);
         return;
       }
+      if (!tile) return;
+
+      const item = courtyard.items.find((i) => i.x === tile.x && i.y === tile.y);
+      if (item) {
+        const meta = getCourtyardElement(item.elementId);
+        if (meta) {
+          updater.addStats(meta.resonance);
+          playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.065);
+          ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.9, color: meta.color });
+          floatsRef.current.push({
+            x: tile.x,
+            y: tile.y,
+            text: `${meta.poetry.slice(0, 14)}…`,
+            age: 0,
+            maxAge: 1.9,
+            color: '#f3e3b8',
+          });
+          onToast(`「${meta.name}」：${meta.poetry}（${formatMindDelta(meta.resonance)}）`);
+        }
+        return;
+      }
+
+      travelerRef.current.tx = tile.x;
+      travelerRef.current.ty = tile.y;
+      ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.75, color: '#cba868' });
+      playGuqinNote((tile.x + tile.y) % 5, soundEnabled, 0.032);
+      return;
     }
 
-    const item = courtyard.items.find((i) => i.x === tile.x && i.y === tile.y);
-    if (item) {
-      const meta = getCourtyardElement(item.elementId);
-      if (meta) {
-        updater.addStats(meta.resonance);
-        playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.065);
-        ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.9, color: meta.color });
-        floatsRef.current.push({
-          x: tile.x,
-          y: tile.y,
-          text: `${meta.poetry.slice(0, 14)}…`,
-          age: 0,
-          maxAge: 1.9,
-          color: '#f3e3b8',
+    // Build mode
+    if (!tile) return;
+    if (tile.x === PORTAL_TILE.x && tile.y === PORTAL_TILE.y) {
+      onToast('「历代时空门」乃洞天根基，不可覆盖');
+      return;
+    }
+    if ((tile.x === 4 || tile.x === 5) && tile.y === 2) {
+      onToast('石阶正道宜保持通畅');
+      return;
+    }
+
+    const existing = courtyard.items.find((i) => i.x === tile.x && i.y === tile.y);
+    if (toolRef.current === 'erase') {
+      if (existing) {
+        updater.updateCourtyard({
+          ...courtyard,
+          items: courtyard.items.filter((i) => i.id !== existing.id),
         });
-        onToast(`「${meta.name}」：${meta.poetry}（${formatMindDelta(meta.resonance)}）`);
+        ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.7, color: '#c95c52' });
+        floatsRef.current.push({ x: tile.x, y: tile.y, text: '留白', age: 0, maxAge: 1.1, color: '#ebe3d0' });
+        playGuqinNote(0, soundEnabled, 0.045);
       }
       return;
     }
 
-    // Walk traveler avatar to clicked empty tile
-    travelerRef.current.tx = tile.x;
-    travelerRef.current.ty = tile.y;
-    ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.75, color: '#cba868' });
-    playGuqinNote((tile.x + tile.y) % 5, soundEnabled, 0.032);
+    if (existing) {
+      const meta = getCourtyardElement(existing.elementId);
+      if (meta) {
+        ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.85, color: meta.color });
+        floatsRef.current.push({ x: tile.x, y: tile.y, text: meta.name, age: 0, maxAge: 1.3, color: meta.color });
+        playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.06);
+      }
+      return;
+    }
+
+    const meta = getCourtyardElement(toolRef.current);
+    if (!meta) return;
+    updater.updateCourtyard({
+      ...courtyard,
+      items: [
+        ...courtyard.items,
+        { id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`, elementId: meta.id, x: tile.x, y: tile.y },
+      ],
+    });
+    updater.addStats(meta.resonance);
+    ripplesRef.current.push({ x: tile.x, y: tile.y, age: 0, maxAge: 0.9, color: meta.color });
+    floatsRef.current.push({
+      x: tile.x,
+      y: tile.y,
+      text: `${meta.name} · ${formatMindDelta(meta.resonance)}`,
+      age: 0,
+      maxAge: 1.6,
+      color: '#f2dfb0',
+    });
+    playGuqinNote((tile.x + tile.y) % 6, soundEnabled, 0.065);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -438,15 +475,8 @@ export function IsometricCourtyard({
     dragRef.current.active = false;
     dragRef.current.moved = false;
     if (!wasMoved) {
-      const tile = hitTestTile(e.clientX, e.clientY);
-      if (tile) handleTileClick(tile);
+      handleSceneClick(e.clientX, e.clientY);
     }
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.07 : 0.07;
-    setZoom((z) => Math.max(0.62, Math.min(1.42, Number((z + delta).toFixed(2)))));
   };
 
   const applyTemplate = (tplId: string) => {
@@ -479,7 +509,6 @@ export function IsometricCourtyard({
           hoverSageRef.current = null;
           setHoveredInfo(null);
         }}
-        onWheel={handleWheel}
       />
 
       {/* Top HUD */}
@@ -564,41 +593,45 @@ export function IsometricCourtyard({
       {/* Hover Tooltip */}
       {hoveredInfo && <div className="iso-tooltip serif">{hoveredInfo}</div>}
 
-      {/* Bottom HUD */}
+      {/* Bottom HUD: Mode group separated clearly from Sages visibility toggle */}
       <div className="iso-hud-bottom">
-        <div className="iso-pill-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="iso-pill-bar">
+            <button
+              className={`iso-mini-btn ${mode === 'roam' ? 'active' : ''}`}
+              onClick={() => setMode('roam')}
+            >
+              <Compass size={13} /> 漫游观心
+            </button>
+            <button
+              className={`iso-mini-btn ${mode === 'build' ? 'active' : ''}`}
+              onClick={() => setMode('build')}
+            >
+              <Hammer size={13} /> 营造布景
+            </button>
+          </div>
+
           <button
-            className={`iso-mini-btn ${mode === 'roam' ? 'active' : ''}`}
-            onClick={() => setMode('roam')}
-          >
-            <Compass size={13} /> 漫游观心
-          </button>
-          <button
-            className={`iso-mini-btn ${mode === 'build' ? 'active' : ''}`}
-            onClick={() => setMode('build')}
-          >
-            <Hammer size={13} /> 营造布景
-          </button>
-          <button
-            className={`iso-mini-btn ${showSages ? 'active' : ''}`}
+            className={`iso-toggle-chip ${showSages ? 'on' : ''}`}
             onClick={() => setShowSages((v) => !v)}
             title="显示或隐藏庭中先贤"
           >
-            <Users size={13} /> 先贤
+            {showSages ? <Eye size={13} /> : <EyeOff size={13} />}
+            <span>{showSages ? '先贤在院' : '已隐先贤'}</span>
           </button>
         </div>
 
         <div className="iso-hint serif">
           {mode === 'roam'
-            ? '点先贤问道 · 点月洞门穿越 · 点空地漫步 · 拖拽平移'
-            : '选择下方灵物点击空地安放 · 右侧缩放居中'}
+            ? '点先贤问道 · 点月洞门穿越 · 点空地漫步 · Ctrl+滚轮缩放'
+            : '点下方 2.5D 灵物再点空地安放 · 拂尘移除 · Ctrl+滚轮缩放'}
         </div>
 
         <div className="iso-zoom-controls">
           <button className="iso-mini-btn" onClick={() => setZoom((z) => Math.max(0.62, Number((z - 0.1).toFixed(2))))} title="缩小">
             <ZoomOut size={13} />
           </button>
-          <button className="iso-mini-btn" onClick={() => { setZoom(0.96); setPan({ x: 0, y: 12 }); }} title="居中复位">
+          <button className="iso-mini-btn" onClick={() => { setZoom(0.92); setPan({ x: 0, y: 12 }); }} title="居中复位">
             <LocateFixed size={13} />
           </button>
           <button className="iso-mini-btn" onClick={() => setZoom((z) => Math.min(1.42, Number((z + 0.1).toFixed(2))))} title="放大">
@@ -607,12 +640,12 @@ export function IsometricCourtyard({
         </div>
       </div>
 
-      {/* Build Mode Floating Palette Dock */}
+      {/* Build Mode Floating Palette Dock with REAL 2.5D miniature thumbnails */}
       {mode === 'build' && (
         <div className="iso-dock">
           <div className="iso-dock-cats">
             {([
-              ['all', '全'],
+              ['all', '全部'],
               ['dao', '道'],
               ['zen', '禅'],
               ['ren', '儒'],
@@ -645,16 +678,24 @@ export function IsometricCourtyard({
                 }}
                 title={el.description}
               >
-                <span className="iso-dock-glyph" style={{ color: el.color, background: el.bgTint }}>
-                  {el.glyph}
-                </span>
+                {thumbnails[el.id] ? (
+                  <img
+                    src={thumbnails[el.id]}
+                    alt={el.name}
+                    className="iso-dock-thumb"
+                    draggable={false}
+                  />
+                ) : (
+                  <span className="iso-dock-glyph" style={{ color: el.color, background: el.bgTint }}>
+                    {el.glyph}
+                  </span>
+                )}
                 <span className="iso-dock-name">{el.name}</span>
               </button>
             ))}
           </div>
         </div>
       )}
-
     </div>
   );
 }

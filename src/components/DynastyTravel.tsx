@@ -166,21 +166,42 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
               <>
                 <div
                   style={{
-                    marginTop: 14,
-                    padding: '10px 14px',
-                    borderRadius: 8,
+                    marginTop: 10,
+                    padding: '8px 14px',
+                    borderRadius: 6,
                     background: 'rgba(255,255,255,0.03)',
                     border: '1px solid var(--border-subtle)',
                     display: 'flex',
                     flexWrap: 'wrap',
-                    gap: 12,
+                    justifyContent: 'space-between',
+                    gap: 10,
                     fontSize: 13,
                     color: 'var(--ink-mid)',
                   }}
                 >
-                  <span style={{ color: 'var(--gold)' }} className="serif">{currentNode.act}</span>
-                  <span>地点：{currentNode.location}</span>
-                  <span>时节：{currentNode.seasonTime}</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                    <span style={{ color: 'var(--gold)' }} className="font-stele">{currentNode.act}</span>
+                    <span>地点：{currentNode.location}</span>
+                    <span>时节：{currentNode.seasonTime}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }} aria-label="幕次进度">
+                    {Object.keys(activeScenario.nodes).map((nid, idx) => (
+                      <span
+                        key={nid}
+                        style={{
+                          width: 22,
+                          height: 4,
+                          borderRadius: 2,
+                          background:
+                            nid === currentNode.id
+                              ? 'var(--gold)'
+                              : idx < Object.keys(activeScenario.nodes).indexOf(currentNode.id)
+                                ? 'rgba(203,168,104,0.45)'
+                                : 'rgba(255,255,255,0.12)',
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
 
                 <div className="story-narrative">
@@ -260,8 +281,8 @@ export function DynastyTravel({ state, updater, initialScenarioId, onToast }: Dy
                 <h3 className="font-calligraphy" style={{ fontSize: 29, fontWeight: 400, letterSpacing: 4, margin: '8px 0 4px', color: '#f4e8ce' }}>
                   《{sc.title}》
                 </h3>
-                <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginBottom: 10 }}>
-                  {sc.eraYear} · {sc.role}
+                <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginBottom: 10, lineHeight: 1.6 }}>
+                  {sc.eraYear} · <span style={{ display: 'inline-block' }}>{sc.role}</span>
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--ink-mid)', margin: '0 0 12px', lineHeight: 1.7 }}>
                   {sc.subtitle}

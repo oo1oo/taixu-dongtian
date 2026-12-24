@@ -69,10 +69,19 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
   ];
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [currentMessages.length, selectedSageId]);
+    const id = window.requestAnimationFrame(() => {
+      if (!scrollRef.current) return;
+      if (currentMessages.length > 1 || loading) {
+        scrollRef.current.scrollTo({
+          top: scrollRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+      } else {
+        scrollRef.current.scrollTop = 0;
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [currentMessages.length, loading, selectedSageId]);
 
   const handleAsk = async (rawQuestion?: string) => {
     const q = (rawQuestion ?? input).trim();
@@ -284,7 +293,15 @@ export function SagesHall({ state, updater, initialSageId, onToast }: SagesHallP
                       <div className="msg-quote">
                         “{msg.quote}”
                         {msg.quoteSource && (
-                          <span style={{ color: 'var(--ink-muted)', marginLeft: 6, fontSize: 12 }}>
+                          <span
+                            style={{
+                              color: 'var(--ink-muted)',
+                              marginLeft: 8,
+                              fontSize: 12.5,
+                              display: 'inline-block',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
                             —— {msg.quoteSource}
                           </span>
                         )}

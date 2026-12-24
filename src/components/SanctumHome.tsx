@@ -49,7 +49,7 @@ export function SanctumHome({ state, updater, onNavigate, onToast }: SanctumHome
           state={state}
           updater={updater}
           initialMode="roam"
-          height={620}
+          height="clamp(470px, calc(100vh - 205px), 565px)"
           onSelectSage={(sageId) => onNavigate('sages', { sageId })}
           onEnterPortal={() => onNavigate('travel')}
           onToast={onToast}

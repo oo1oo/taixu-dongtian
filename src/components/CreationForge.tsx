@@ -180,12 +180,12 @@ export function CreationForge({
           state={state}
           updater={updater}
           initialMode="build"
-          height={640}
+          height="clamp(500px, calc(100vh - 195px), 600px)"
           onEnterPortal={() => onPlayScenario('pre-qin-hangu')}
           onToast={onToast}
         />
       ) : (
-        <section className="panel" style={{ padding: '26px 28px', maxWidth: 860, margin: '0 auto' }}>
+        <section className="panel" style={{ padding: '22px 26px', maxWidth: 1120, margin: '0 auto' }}>
           <div className="section-heading">
             <div>
               <h3 className="section-title">卷轴工坊 · 自创朝代剧本</h3>
@@ -210,153 +210,161 @@ export function CreationForge({
             </div>
           </div>
 
-          <div className="form-row-2">
-            <div className="form-field">
-              <label className="form-label">卷轴标题</label>
-              <input
-                className="text-input"
-                value={scTitle}
-                onChange={(e) => setScTitle(e.target.value)}
-                placeholder="例如：竹林七贤之夜"
-              />
-            </div>
-            <div className="form-field">
-              <label className="form-label">朝代标签</label>
-              <input
-                className="text-input"
-                value={scDynasty}
-                onChange={(e) => setScDynasty(e.target.value)}
-                placeholder="魏晋 · 竹林"
-              />
-            </div>
-          </div>
+          <div className="forge-scroll-grid">
+            <div>
+              <div className="form-row-2">
+                <div className="form-field">
+                  <label className="form-label">卷轴标题</label>
+                  <input
+                    className="text-input"
+                    value={scTitle}
+                    onChange={(e) => setScTitle(e.target.value)}
+                    placeholder="例如：竹林七贤之夜"
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label">朝代标签</label>
+                  <input
+                    className="text-input"
+                    value={scDynasty}
+                    onChange={(e) => setScDynasty(e.target.value)}
+                    placeholder="魏晋 · 竹林"
+                  />
+                </div>
+              </div>
 
-          <div className="form-row-2">
-            <div className="form-field">
-              <label className="form-label">纪年 / 时代</label>
-              <input
-                className="text-input"
-                value={scYear}
-                onChange={(e) => setScYear(e.target.value)}
-                placeholder="例如：正始年间（240-249）"
-              />
-            </div>
-            <div className="form-field">
-              <label className="form-label">行者化身</label>
-              <input
-                className="text-input"
-                value={scRole}
-                onChange={(e) => setScRole(e.target.value)}
-                placeholder="例如：携琴访友的山林隐客"
-              />
-            </div>
-          </div>
+              <div className="form-row-2">
+                <div className="form-field">
+                  <label className="form-label">纪年 / 时代</label>
+                  <input
+                    className="text-input"
+                    value={scYear}
+                    onChange={(e) => setScYear(e.target.value)}
+                    placeholder="例如：正始年间（240-249）"
+                  />
+                </div>
+                <div className="form-field">
+                  <label className="form-label">行者化身</label>
+                  <input
+                    className="text-input"
+                    value={scRole}
+                    onChange={(e) => setScRole(e.target.value)}
+                    placeholder="例如：携琴访友的山林隐客"
+                  />
+                </div>
+              </div>
 
-          <div className="form-field">
-            <label className="form-label">开篇叙事（可换行分段）</label>
-            <textarea
-              className="text-area"
-              rows={4}
-              value={scOpening}
-              onChange={(e) => setScOpening(e.target.value)}
-              placeholder="描写你穿越抵达时的风物、心境与历史人物相遇的瞬间……"
-            />
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '18px 0 10px' }}>
-            <span className="serif" style={{ color: 'var(--gold)', letterSpacing: 2 }}>
-              抉择与结局（{scChoices.length}）
-            </span>
-            {scChoices.length < 4 && (
-              <button
-                className="btn-ghost"
-                style={{ padding: '4px 12px', fontSize: 12 }}
-                onClick={() =>
-                  setScChoices((prev) => [
-                    ...prev,
-                    { text: '', endingTitle: '', endingPoem: '', sealName: '' },
-                  ])
-                }
-              >
-                <Plus size={13} /> 添加分支
-              </button>
-            )}
-          </div>
-
-          {scChoices.map((ch, idx) => (
-            <div
-              key={idx}
-              style={{
-                padding: 14,
-                borderRadius: 10,
-                border: '1px solid var(--border-subtle)',
-                background: 'rgba(255,255,255,0.025)',
-                marginBottom: 12,
-              }}
-            >
-              <div className="form-field">
-                <label className="form-label">分支 {idx + 1} · 抉择文案</label>
-                <input
-                  className="text-input"
-                  value={ch.text}
-                  onChange={(e) =>
-                    setScChoices((prev) =>
-                      prev.map((item, i) => (i === idx ? { ...item, text: e.target.value } : item))
-                    )
-                  }
-                  placeholder="玩家在此刻做出的选择"
+              <div className="form-field" style={{ marginBottom: 0 }}>
+                <label className="form-label">开篇叙事（可换行分段）</label>
+                <textarea
+                  className="text-area"
+                  rows={7}
+                  value={scOpening}
+                  onChange={(e) => setScOpening(e.target.value)}
+                  placeholder="描写你穿越抵达时的风物、心境与历史人物相遇的瞬间……"
                 />
               </div>
-              <div className="form-row-2">
-                <div className="form-field" style={{ marginBottom: 8 }}>
-                  <label className="form-label">对应结局标题</label>
-                  <input
-                    className="text-input"
-                    value={ch.endingTitle}
-                    onChange={(e) =>
-                      setScChoices((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, endingTitle: e.target.value } : item
-                        )
-                      )
-                    }
-                  />
-                </div>
-                <div className="form-field" style={{ marginBottom: 8 }}>
-                  <label className="form-label">篆印文字（4字佳）</label>
-                  <input
-                    className="text-input"
-                    maxLength={6}
-                    value={ch.sealName}
-                    onChange={(e) =>
-                      setScChoices((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, sealName: e.target.value } : item
-                        )
-                      )
-                    }
-                  />
-                </div>
-              </div>
-              <input
-                className="text-input"
-                value={ch.endingPoem}
-                onChange={(e) =>
-                  setScChoices((prev) =>
-                    prev.map((item, i) =>
-                      i === idx ? { ...item, endingPoem: e.target.value } : item
-                    )
-                  )
-                }
-                placeholder="结局诗跋（可选）"
-              />
             </div>
-          ))}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
-            <button className="btn-gold" onClick={handleSaveCustomScenario}>
-              <Sparkles size={14} /> 刻卷成书，立即试玩
-            </button>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <span className="font-stele" style={{ color: 'var(--gold)', letterSpacing: 2, fontSize: 15 }}>
+                  抉择与结局（{scChoices.length}）
+                </span>
+                {scChoices.length < 4 && (
+                  <button
+                    className="btn-ghost"
+                    style={{ padding: '4px 12px', fontSize: 12 }}
+                    onClick={() =>
+                      setScChoices((prev) => [
+                        ...prev,
+                        { text: '', endingTitle: '', endingPoem: '', sealName: '' },
+                      ])
+                    }
+                  >
+                    <Plus size={13} /> 添加分支
+                  </button>
+                )}
+              </div>
+
+              <div style={{ maxHeight: 330, overflowY: 'auto', paddingRight: 4 }}>
+                {scChoices.map((ch, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      border: '1px solid var(--border-subtle)',
+                      background: 'rgba(255,255,255,0.025)',
+                      marginBottom: 10,
+                    }}
+                  >
+                    <div className="form-field" style={{ marginBottom: 8 }}>
+                      <label className="form-label">分支 {idx + 1} · 抉择文案</label>
+                      <input
+                        className="text-input"
+                        value={ch.text}
+                        onChange={(e) =>
+                          setScChoices((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, text: e.target.value } : item))
+                          )
+                        }
+                        placeholder="玩家在此刻做出的选择"
+                      />
+                    </div>
+                    <div className="form-row-2">
+                      <div className="form-field" style={{ marginBottom: 8 }}>
+                        <label className="form-label">对应结局标题</label>
+                        <input
+                          className="text-input"
+                          value={ch.endingTitle}
+                          onChange={(e) =>
+                            setScChoices((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, endingTitle: e.target.value } : item
+                              )
+                            )
+                          }
+                        />
+                      </div>
+                      <div className="form-field" style={{ marginBottom: 8 }}>
+                        <label className="form-label">篆印文字（4字佳）</label>
+                        <input
+                          className="text-input"
+                          maxLength={6}
+                          value={ch.sealName}
+                          onChange={(e) =>
+                            setScChoices((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, sealName: e.target.value } : item
+                              )
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+                    <input
+                      className="text-input"
+                      value={ch.endingPoem}
+                      onChange={(e) =>
+                        setScChoices((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, endingPoem: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="结局诗跋（可选）"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 14 }}>
+                <button className="btn-gold" onClick={handleSaveCustomScenario}>
+                  <Sparkles size={14} /> 刻卷成书，立即试玩
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       )}
