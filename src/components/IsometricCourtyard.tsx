@@ -5,15 +5,13 @@ import {
   Download,
   Eraser,
   Hammer,
-  Minus,
-  Plus,
+  LocateFixed,
   Snowflake,
   Sun,
   Users,
   Wind,
   ZoomIn,
   ZoomOut,
-  LocateFixed,
 } from 'lucide-react';
 import {
   COURTYARD_ELEMENTS,
@@ -85,6 +83,7 @@ export function IsometricCourtyard({
   const hoverPortalRef = useRef<boolean>(false);
   const hoverSageRef = useRef<string | null>(null);
   const travelerRef = useRef({ x: 3, y: 5, tx: 3, ty: 5, facingLeft: false, moving: false });
+  const parallaxRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const ripplesRef = useRef<IsoRipple[]>([]);
   const floatsRef = useRef<IsoFloatingText[]>([]);
 
@@ -192,12 +191,21 @@ export function IsometricCourtyard({
       const { zoom: cz, panX, panY } = viewRef.current;
       const { originX, originY } = getDefaultOrigin(cw, ch, cz, panX, panY);
 
+      // Smooth subtle mouse parallax
+      const plx = parallaxRef.current;
+      plx.x += (plx.tx - plx.x) * Math.min(1, dt * 4.5);
+      plx.y += (plx.ty - plx.y) * Math.min(1, dt * 4.5);
+
       renderIsometricCourtyard({
         ctx,
         width: cw,
         height: ch,
         originX,
         originY,
+        panX,
+        panY,
+        parallaxX: plx.x,
+        parallaxY: plx.y,
         zoom: cz,
         time: elapsed,
         weather: stateRef.current.courtyard.weather,
@@ -407,6 +415,12 @@ export function IsometricCourtyard({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const rect = canvas.getBoundingClientRect();
+      parallaxRef.current.tx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * -28;
+      parallaxRef.current.ty = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * -18;
+    }
     if (dragRef.current.active) {
       const dx = e.clientX - dragRef.current.startX;
       const dy = e.clientY - dragRef.current.startY;
@@ -641,11 +655,6 @@ export function IsometricCourtyard({
         </div>
       )}
 
-      {/* Keep unused icons tree-shake friendly */}
-      <span style={{ display: 'none' }} aria-hidden="true">
-        <Minus size={0} />
-        <Plus size={0} />
-      </span>
     </div>
   );
 }
